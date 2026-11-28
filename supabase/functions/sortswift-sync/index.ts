@@ -31,6 +31,58 @@ function cleanText(val: unknown): string {
   return String(val).trim();
 }
 
+const SYNC_LANGUAGE_MAP: Record<string, string> = {
+  EN: "EN",
+  ENG: "EN",
+  ENGLISH: "EN",
+  ES: "ES",
+  SP: "ES",
+  SPN: "ES",
+  ESP: "ES",
+  SPANISH: "ES",
+  JP: "JP",
+  JA: "JP",
+  JPN: "JP",
+  JAPANESE: "JP",
+  KO: "KO",
+  KR: "KO",
+  KOR: "KO",
+  KOREAN: "KO",
+  DE: "DE",
+  GER: "DE",
+  GERMAN: "DE",
+  RU: "RU",
+  RUS: "RU",
+  RUSSIAN: "RU",
+  PT: "PT",
+  POR: "PT",
+  PORTUGUESE: "PT",
+  IT: "IT",
+  ITA: "IT",
+  ITALIAN: "IT",
+  FR: "FR",
+  FRA: "FR",
+  FRENCH: "FR",
+  CT: "CT",
+  ZHT: "CT",
+  TCH: "CT",
+  "TRADITIONAL CHINESE": "CT",
+  "CHINESE TRADITIONAL": "CT",
+  CS: "CS",
+  ZHS: "CS",
+  SCH: "CS",
+  CN: "CS",
+  CHINESE: "CS",
+  "SIMPLIFIED CHINESE": "CS",
+  "CHINESE SIMPLIFIED": "CS",
+};
+
+function normalizeSyncLanguage(rawLang: unknown): string {
+  const key = String(rawLang || "").trim().toUpperCase();
+  if (!key) return "EN";
+  return SYNC_LANGUAGE_MAP[key] || key;
+}
+
 function normalizeCardBaseName(rawName: string): {
   baseName: string;
   isBorderless: boolean;
@@ -238,7 +290,7 @@ serve(async (req: Request) => {
       fetchAllRows(
         supabase,
         "products",
-        "id, name, game, set_code, set_name, printing_id, condition, finish, stock, price, cost, physical_location, sortswift_id, barcode, type_line, colors, release_date, rarity, image_url",
+        "id, name, game, set_code, set_name, printing_id, condition, finish, language, stock, price, cost, physical_location, sortswift_id, barcode, type_line, colors, release_date, rarity, image_url",
         "id",
       ),
     ]);
@@ -332,7 +384,8 @@ serve(async (req: Request) => {
       }
       const cond = String(prod.condition || "NM").toUpperCase();
       const fin = String(prod.finish || "nonfoil").toLowerCase();
-      existingProductsMap.set(`${prod.printing_id}|${cond}|${fin}`, prod);
+      const lang = normalizeSyncLanguage(prod.language);
+      existingProductsMap.set(`${prod.printing_id}|${cond}|${fin}|${lang}`, prod);
     }
 
     // Clean up any duplicate products & duplicate printings in batches
@@ -624,7 +677,7 @@ serve(async (req: Request) => {
       const printingFinish = String(variant.printing || "Normal");
       const isFoil = printingFinish.toLowerCase().includes("foil");
       const finish = isFoil ? "foil" : "nonfoil";
-      const language = String(variant.language || "EN");
+      const language = normalizeSyncLanguage(variant.language);
       const qty = Number(it.quantity || 1);
       totalUnits += qty;
 
@@ -641,7 +694,7 @@ serve(async (req: Request) => {
 
       const printingId = printingObj.printing_id;
       const existingProd =
-        existingProductsMap.get(`${printingId}|${condition}|${finish}`) ||
+        existingProductsMap.get(`${printingId}|${condition}|${finish}|${language}`) ||
         productsByPrintingId.get(printingId) ||
         productsByPid.get(pid);
 
@@ -677,7 +730,7 @@ serve(async (req: Request) => {
         colors = customAttrs.color.map((c: any) => COLOR_MAP[String(c).toLowerCase()] || String(c));
       }
 
-      const aggKey = `${printingId}|${condition}|${finish}`;
+      const aggKey = `${printingId}|${condition}|${finish}|${language}`;
       const currentAgg = aggregatedMap.get(aggKey);
       if (currentAgg) {
         currentAgg.total_qty += qty;
@@ -837,8 +890,9 @@ serve(async (req: Request) => {
         const locChanged = existing.physical_location !== item.physical_location;
         const priceChanged = Math.abs(prevPrice - item.price) > 0.009;
         const nameChanged = String(existing.name || "").trim() !== item.name;
+        const langChanged = normalizeSyncLanguage(existing.language) !== item.language;
 
-        if (stockChanged || locChanged || priceChanged || nameChanged) {
+        if (stockChanged || locChanged || priceChanged || nameChanged || langChanged) {
           updatedCount += 1;
           updatedUnits += newStock;
           byTcg[item.game].updated += 1;
@@ -952,7 +1006,7 @@ serve(async (req: Request) => {
           collector_number: "0",
           condition: existing.condition || "NM",
           finish: existing.finish === "foil" ? "Foil" : "Normal",
-          language: "EN",
+          language: normalizeSyncLanguage(existing.language),
           prev_stock: prevStock,
           new_stock: 0,
           delta: `-${prevStock}`,
@@ -973,7 +1027,7 @@ serve(async (req: Request) => {
       const chunk = productsToUpsert.slice(i, i + upsertBatchSize);
       const { error } = await supabase
         .from("products")
-        .upsert(chunk, { onConflict: "printing_id,condition,finish" });
+        .upsert(chunk, { onConflict: "printing_id,condition,finish,language" });
       if (error) throw new Error(`Upsert products error: ${error.message}`);
     }
 
