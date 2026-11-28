@@ -36,13 +36,6 @@ export const AdminDashboard = () => {
         if (user && isAdmin) {
             fetchStats();
             fetchTasks();
-
-            // Only poll stats occasionally
-            const interval = setInterval(() => {
-                fetchTasks();
-                fetchStats();
-            }, 30000);
-            return () => clearInterval(interval);
         }
     }, [user, isAdmin]);
 
@@ -120,7 +113,6 @@ export const AdminDashboard = () => {
                 supabase.from('card_printings')
                     .select('updated_at')
                     .not('updated_at', 'is', null)
-                    .neq('printing_id', '00000000-0000-0000-0000-000000000000')
                     .order('updated_at', { ascending: false })
                     .limit(1)
             ]);
