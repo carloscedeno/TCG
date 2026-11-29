@@ -27,17 +27,19 @@ export const CardImage: React.FC<CardImageProps> = ({ src, fallbackSrc, alt, cla
   // Auto-generate a small placeholder for progressive loading if requesting a larger image
   const autoPlaceholderSrc = useBackupSrc ? undefined : (placeholderSrc || (size !== 'small' ? getOptimizedScryfallUrl(activeSrc, 'small') : undefined));
 
-  // Reiniciar el estado si cambia la imagen (ej: flip de DFC o cambio de idioma)
+  // Reset fallback state only when primary src changes; avoid hiding loaded image when only fallbackSrc changes
   useEffect(() => {
-    setIsLoaded(false);
     setHasError(false);
     setUseFallback(false);
     setUseBackupSrc(false);
-  }, [src, fallbackSrc]);
+  }, [src]);
 
   useEffect(() => {
-    if (imgRef.current?.complete && imgRef.current.naturalWidth > 0) {
+    const img = imgRef.current;
+    if (img && img.complete && img.naturalWidth > 0) {
       setIsLoaded(true);
+    } else {
+      setIsLoaded(false);
     }
   }, [optimizedSrc]);
 

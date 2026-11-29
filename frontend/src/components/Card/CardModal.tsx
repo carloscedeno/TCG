@@ -3,7 +3,7 @@ import { createPortal } from 'react-dom';
 import { X } from 'lucide-react';
 import { fetchCardDetails, addToCart } from '../../utils/api';
 import { getTcgConfig, normalizeGameCode } from '../../config/tcgRegistry';
-import { normalizeLanguageCode, groupCardVersions, resolveActiveVersion } from '../../utils/cardLanguage';
+import { normalizeLanguageCode, groupCardVersions, resolveActiveVersion, resolveReferenceCardImage } from '../../utils/cardLanguage';
 import { CardDetailBlocks } from './CardDetailBlocks';
 import { useSeoMeta, buildCardProductSeo } from '../../hooks/useSeoMeta';
 
@@ -334,9 +334,21 @@ export const CardModal: React.FC<CardModalProps> = ({ isOpen, onClose, cardId, i
     // Detect DFC only if multiple faces actually exist in card data
     const hasMultipleFaces = !!(details?.card_faces && details.card_faces.length > 1);
     const currentFace = hasMultipleFaces ? (details?.card_faces?.[currentFaceIndex] || {}) : details;
+    const resolvedPreloadImage = useMemo(() => {
+        const rawFallback = details?.image_url || initialImage || (initialData as any)?.image_url || '';
+        if (details?.is_accessory || !rawFallback) return rawFallback;
+        return resolveReferenceCardImage({
+            productImage: rawFallback,
+            printingImage: (details as any)?.printing_image_url,
+            language: selectedLanguage || (details as any)?.language || (initialData as any)?.language,
+            game: details?.game || (initialData as any)?.game,
+            setCode: details?.set_code || (initialData as any)?.set_code || (initialData as any)?.set,
+            collectorNumber: details?.collector_number || (initialData as any)?.collector_number,
+        }).imageUrl || rawFallback;
+    }, [details, initialImage, initialData, selectedLanguage]);
     const currentImage = hasMultipleFaces
-        ? ((currentFace as any)?.image_url || (currentFace as any)?.image_uris?.normal || (currentFace as any)?.image_uris?.large || (currentFace as any)?.image_uris?.png || details?.image_url || initialImage || (initialData as any)?.image_url || '')
-        : (activeVersion?.image_url || details?.image_url || initialImage || (initialData as any)?.image_url || '');
+        ? ((currentFace as any)?.image_url || (currentFace as any)?.image_uris?.normal || (currentFace as any)?.image_uris?.large || (currentFace as any)?.image_uris?.png || resolvedPreloadImage)
+        : (activeVersion?.image_url || resolvedPreloadImage);
 
     const modalSeoConfig = useMemo(() => {
         if (!isOpen || !details?.name) return null;

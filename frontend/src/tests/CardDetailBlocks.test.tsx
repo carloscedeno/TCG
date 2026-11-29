@@ -1,6 +1,7 @@
 import { render, screen, fireEvent } from '@testing-library/react';
 import '@testing-library/jest-dom';
 import { CardDetailBlocks } from '../components/Card/CardDetailBlocks';
+import { CardImage } from '../components/Card/CardImage';
 import { resolveLocalizedCardImage } from '../utils/cardLanguage';
 
 const mockDetails = {
@@ -198,5 +199,28 @@ describe('CardDetailBlocks (3-Block Detail View)', () => {
     });
     expect(staJpOnly.imageUrl).toBe('https://api.scryfall.com/cards/sta/90/ja?format=image&version=normal');
     expect(staJpOnly.fallbackImageUrl).toBe('https://sortswift.nyc3.cdn.digitaloceanspaces.com/cards/235900.jpg');
+  });
+
+  it('keeps CardImage crisp (opacity-100) without re-blurring when only fallbackSrc changes on language switch', () => {
+    const { rerender } = render(
+      <CardImage
+        src="https://sortswift.nyc3.cdn.digitaloceanspaces.com/cards/17960.jpg"
+        alt="Cenn's Tactician"
+        size="normal"
+      />
+    );
+    const img = screen.getByTestId('product-image');
+    fireEvent.load(img);
+    expect(img.className).toContain('opacity-100');
+
+    rerender(
+      <CardImage
+        src="https://sortswift.nyc3.cdn.digitaloceanspaces.com/cards/17960.jpg"
+        fallbackSrc="https://sortswift.nyc3.cdn.digitaloceanspaces.com/cards/17960_RU.jpg"
+        alt="Cenn's Tactician"
+        size="normal"
+      />
+    );
+    expect(screen.getByTestId('product-image').className).toContain('opacity-100');
   });
 });

@@ -2,7 +2,7 @@ import React, { useEffect, useState, useMemo } from 'react';
 import { useParams, useNavigate, Link, useSearchParams, useLocation } from 'react-router-dom';
 import { Loader2, ArrowLeft, AlertCircle } from 'lucide-react';
 import { fetchCardDetails, addToCart } from '../utils/api';
-import { normalizeLanguageCode, groupCardVersions, resolveActiveVersion } from '../utils/cardLanguage';
+import { normalizeLanguageCode, groupCardVersions, resolveActiveVersion, resolveReferenceCardImage } from '../utils/cardLanguage';
 import { useAuth } from '../context/AuthContext';
 import { Header } from '../components/Navigation/Header';
 import { useCart } from '../context/CartContext';
@@ -204,9 +204,22 @@ export const CardDetail: React.FC = () => {
         return resolveActiveVersion(activeGroup, reqFinish, selectedLanguage);
     }, [activeGroup, activeFinish, selectedLanguage]);
 
+    const resolvedFallbackImg = useMemo(() => {
+        const raw = details?.image_url || initialImage || initialCard?.image_url || '';
+        if (details?.is_accessory || !raw) return raw;
+        return resolveReferenceCardImage({
+            productImage: raw,
+            printingImage: (details as any)?.printing_image_url,
+            language: selectedLanguage || (details as any)?.language || initialCard?.language,
+            game: details?.game || initialCard?.game,
+            setCode: details?.set_code || initialCard?.set_code || initialCard?.set,
+            collectorNumber: details?.collector_number || initialCard?.collector_number,
+        }).imageUrl || raw;
+    }, [details, initialImage, initialCard, selectedLanguage]);
+
     const allImages = useMemo(() => {
         const list: string[] = [];
-        let mainImg = activeVersion?.image_url || details?.image_url;
+        let mainImg = activeVersion?.image_url || resolvedFallbackImg;
         if (details?.card_faces && details.card_faces.length > 0) {
             const face = details.card_faces[currentFaceIndex];
             mainImg = face?.image_uris?.normal || face?.image_uris?.large || face?.image_uris?.png || face?.image_url || mainImg;
@@ -224,7 +237,7 @@ export const CardDetail: React.FC = () => {
             });
         }
         return list;
-    }, [details?.card_faces, currentFaceIndex, activeVersion?.image_url, details?.image_url, details?.additional_images, isDFC]);
+    }, [details?.card_faces, currentFaceIndex, activeVersion?.image_url, resolvedFallbackImg, details?.additional_images, isDFC]);
 
     const currentImage = allImages[0] || '';
 
