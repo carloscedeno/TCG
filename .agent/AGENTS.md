@@ -18,6 +18,12 @@ Geekorium es un **marketplace TCG de venta asistida** para coleccionistas. El ob
 | Deploy | Cloudflare Pages (frontend) + Supabase (multi-DB: prod/dev) |
 | Scripts Admin | Python 3.12 + scripts/ |
 
+## ☁️ Acceso a Cloudflare (MCP & Despliegues)
+
+- **Herramienta disponible:** El entorno cuenta con el plugin oficial de **Cloudflare** y su servidor MCP (`cloudflare_cloudflare` vía `call_mcp_tool`: `whoami`, `search`, `execute`, `docs`), además de los skills de Cloudflare y `cf-cli`.
+- **Uso obligatorio en despliegues e infraestructura:** Para revisar estado de despliegues en **Cloudflare Pages**, logs de build, dominios/DNS, Workers, bindings, rutas o configuración en `dev` / `prod`, consulta directamente con el MCP de Cloudflare antes de pedirle al usuario que revise el Cloudflare Dashboard manualmente.
+- **Uso en código y desarrollo:** Al trabajar con frontend desplegado en Cloudflare Pages, Pages Functions, Workers, bindings o rendimiento web, apóyate en los skills del plugin (`cloudflare`, `frameworks-on-cloudflare`, `workers-development`, `workers-best-practices`, `cf-cli`) y valida con `docs`/`search` en `cloudflare_cloudflare`.
+
 ## 📂 Documentación de Referencia
 
 Cargar según la tarea específica:
@@ -122,4 +128,6 @@ Artefactos del Compound step:
 - ✅ **Checkout Multicarrito POS & Emparejamiento Seguro Odoo (Nov 2026)**: En carritos `is_pos === true` (`Gestión de Clientes`), el checkout no precarga datos del Admin, permite vincular opcionalmente usuarios de `profiles` o facturar sin usuario/correo web, y `odoo-sync` busca `res.partner` por email/cédula/teléfono/nombre sin sobrescribir contactos existentes ni colisionar en `guest@geekorium.com`.
 
 - ✅ **Grid Variante Más Cara, Detalle 3 Bloques Compacto & Normalización de Variantes (Nov 2026)**: Catálogo prioriza la variante disponible más costosa manteniendo stock agregado total; detalle en 3 bloques (desktop compacto y stack vertical móvil) con 6 legalidades MTG, código `#` y lista separada Foil/Normal en `CardDetailBlocks.tsx`; resolución de IDs sintéticos `-foil`/`-nonfoil` en `CardModal.tsx`; y normalización de sufijos parentéticos en BD y `sortswift-sync`.
+
+- ✅ **Purga `price_history`, Rotación Admin y Hardening Seguridad/Performance (Nov 2026)**: Purga de `price_history` de `2,459 MB` a `6.1 MB` (BD `2,770 MB → 319 MB`) con retención automática de 7 días en `ck_sync.py`; rotación de claves admin + limpieza de secretos en repo; guardas `is_admin()`/`service_role` + `REVOKE FROM anon` en 8 RPCs administrativos (`20261129000001`); vista `products_with_prices` con `security_invoker = true`; política `SELECT` pública en `sets`; e índices de ofertas/stock + cobertura de las 31 FKs sin índice (`20261129000002`).
 

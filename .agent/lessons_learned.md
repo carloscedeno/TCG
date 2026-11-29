@@ -2614,3 +2614,14 @@ enderVersionsContent), garantizando experiencia *Above the Fold* en smartphones.
   2. Usar altura adaptable compacta (`md:h-auto md:max-h-[90vh]`, `md:max-w-5xl`) y `justify-center gap-3.5` en la columna central (`CardDetailBlocks.tsx`), manteniendo apilado vertical limpio en móvil.
   3. Aplicar `normalizeCardBaseName` en `sortswift-sync` al sincronizar cartas nuevas para agrupar variantes bajo la carta canónica.
 - **Regla Derivada**: Siempre normalizar IDs sintéticos con sufijo de acabado antes de emparejar versiones entre RPC de grid y detalle, y preferir agrupación vertical centrada con `gap` frente a `justify-between` en columnas con contenido de altura variable.
+
+### 76. Retención de `price_history`, Purga con `TRUNCATE` y Guardas en RPCs `SECURITY DEFINER` (Nov 2026)
+- **Problema**:
+  1. `public.price_history` creció hasta `2,459 MB` (`13.39M` filas) sin purga, llevando el disco al ~92%, agotando IOPS/CPU y provocando `503 PGRST002` en PostgREST.
+  2. Hacer `DELETE` masivo o copiar/reinsertar dentro de una sola transacción con FK activa contra `card_printings` agotaba el `statement_timeout` por los bloqueos `FOR KEY SHARE` fila a fila y la falta de espacio para WAL.
+  3. 8 RPCs `SECURITY DEFINER` de administración (`update_product_stock`, `update_order_status`, `soft_delete_order`, `delete_order_item_v1`, `bulk_import_inventory`, `bulk_egress_inventory`, `preview_bulk_egress`, `get_inventory_for_export`) eran ejecutables por `anon` sin validar `is_admin()`.
+- **Solución**:
+  1. Respaldar la ventana reciente (7 días) en tabla temporal confirmada (`COMMIT`), ejecutar `TRUNCATE public.price_history` inmediato para liberar disco, reinsertar y re-validar la FK (`NOT VALID` → `VALIDATE CONSTRAINT`).
+  2. Mantener retención automática de 7 días por lotes en `scripts/sync/mtg/ck_sync.py`.
+  3. Blindar todos los RPCs administrativos `SECURITY DEFINER` con `REVOKE ALL FROM PUBLIC, anon`, `SET search_path = public` y validación explícita de `is_admin()` (o `service_role` con `p_user_id` admin), además de cubrir las FKs calientes e índices parciales en `products`.
+- **Regla Derivada**: Todo RPC `SECURITY DEFINER` de mutación/exportación administrativa debe validar `public.is_admin()` internamente y revocar `EXECUTE` a `PUBLIC` y `anon`; ninguna tabla de histórico debe crecer sin política de retención en su job de ingesta.

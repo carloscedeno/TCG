@@ -1,19 +1,23 @@
 # 📈 Progress Report - Geekorium Optimization
 
-**Last Updated**: 2026-11-27 02:40 (3-Block Card Detail, Grid Highest-Price Variant & Variant Name Normalization)
+**Last Updated**: 2026-11-29 03:00 (Production DB Purge, Admin Security Hardening & Performance Indexing)
 
-**Status**: ✅ Cart Performance | ✅ Cart Context Unification | ✅ Optimistic UI | ✅ Accessories Module | ✅ Polymorphic Checkout | ✅ Public Tracking RLS | ✅ Admin Visibility | ✅ Dev Branch Recreation | ✅ Catalog & Inventory Sync | ✅ Quick Add UX Optimized | ✅ Performance Optimization (Batch Fetch) | ✅ Global 'Nuevo' Feature | ✅ Schema Fallback implemented | ✅ Strixhaven Visibility Fix | ✅ Production Checkout Restored | ✅ Pokémon PKM Standardization | ✅ Security Audit & Cleanup | ✅ Dynamic Discounts & Visual Integrity | ✅ Bulk Import Catalog Sync | ✅ User Dashboard & TCG Player IDs | ✅ Address Book CRUD | ✅ Independent Billing Address | ✅ Order History & Pre-order Estimated Dates | ✅ Event Timezone Correction | ✅ Multi-Cart POS Checkout Isolation | ✅ 3-Block Card Detail & Variant Normalization
+**Status**: ✅ Cart Performance | ✅ Cart Context Unification | ✅ Optimistic UI | ✅ Accessories Module | ✅ Polymorphic Checkout | ✅ Public Tracking RLS | ✅ Admin Visibility | ✅ Dev Branch Recreation | ✅ Catalog & Inventory Sync | ✅ Quick Add UX Optimized | ✅ Performance Optimization (Batch Fetch) | ✅ Global 'Nuevo' Feature | ✅ Schema Fallback implemented | ✅ Strixhaven Visibility Fix | ✅ Production Checkout Restored | ✅ Pokémon PKM Standardization | ✅ Security Audit & Cleanup | ✅ Dynamic Discounts & Visual Integrity | ✅ Bulk Import Catalog Sync | ✅ User Dashboard & TCG Player IDs | ✅ Address Book CRUD | ✅ Independent Billing Address | ✅ Order History & Pre-order Estimated Dates | ✅ Event Timezone Correction | ✅ Multi-Cart POS Checkout Isolation | ✅ 3-Block Card Detail & Variant Normalization | ✅ DB Capacity Purge & Security/Performance Hardening
 
 ---
 
-This session redesigned the grid card and 3-block desktop/mobile card detail view, prioritized the most expensive variant per card in catalog RPCs while preserving finish/printing selection in `CardModal`, and normalized parenthetical card variant suffixes across PROD and DEV.
-
-
-
+This session mitigated production DB disk/IOPS exhaustion (`price_history` purged from 2,459 MB to 6.1 MB with 7-day retention), rotated admin passwords/sessions and removed repo secrets, hardened exposed `SECURITY DEFINER` admin RPCs and `products_with_prices`, and added missing catalog and foreign-key indexes.
 
 ---
 
 ## Completed Work
+
+### ✅ Production DB Purge, Admin Security Hardening & Performance Indexing (Nov 2026)
+
+- **Capacity & Retention (`price_history` + `ck_sync.py`)**: Purged >13.3M stale rows from `public.price_history` (retaining 7 days / 33,006 rows), reducing production DB size from `2,770 MB` to `319 MB`, validated `price_history_printing_id_fkey`, and added automated 7-day batched pruning to `scripts/sync/mtg/ck_sync.py`.
+- **Admin Auth & Repo Secret Cleanup**: Rotated production admin passwords (`admin@geeko.com`, `carlos.cedeno.balbas@gmail.com`) with session/refresh-token revocation, converted `frontend/tests/e2e/auth.setup.ts` to require env vars, replaced the hardcoded password in `supabase/FIX_ADMIN_AUTH.sql`, and untracked `frontend/playwright/.auth/user.json`.
+- **Security Hardening (`20261129000001_security_hardening_admin_rpcs_and_views.sql`)**: Added `is_admin()`/`service_role` checks, `SET search_path = public`, and `REVOKE FROM PUBLIC, anon` across 8 exposed admin `SECURITY DEFINER` RPCs and triggers; switched `products_with_prices` to `security_invoker = true`; added public `SELECT` RLS policy on `sets`.
+- **Performance Indexing (`20261129000002_performance_indexes_and_cleanup.sql`)**: Added partial offer/stock indexes on `products`, covered all 31 unindexed FKs, dropped 1 duplicate constraint (`cart_items_cart_product_key`) and 5 unused indexes, and ran `VACUUM ANALYZE`.
 
 ### ✅ Grid Highest-Price Variant, 3-Block Card Detail & Variant Normalization (Nov 2026)
 

@@ -904,3 +904,26 @@ ole). Se blindó mediante el trigger BEFORE UPDATE 	rg_prevent_role_escalation.
 - **Frontend Unit (`Jest`)**: `10 passed, 10 total` suites / `41 passed, 41 total` tests (incluye `frontend/src/tests/CardDetailBlocks.test.tsx`).
 - **Python Integration (`pytest tests/integration`)**: `1 passed`.
 - **Playwright E2E (`smoke`)**: `6 passed`.
+
+---
+
+## 📅 Sesión 2026-11-29 — Remediación de Saturación DB (`price_history`), Rotación Admin y Auditoría de Seguridad/Rendimiento
+
+### Qué se resolvió
+1. **Diagnóstico de Saturación al 92% y `503 PGRST002`**:
+   - Se descartó ataque en `edge_logs` y `auth.audit_log_entries`. La causa raíz era `public.price_history` con `2,459 MB` (`13,387,505` filas acumuladas desde junio), ocupando el 88.8% de los `2,770 MB` de la BD y agotando el presupuesto de IOPS/CPU hasta impedir a PostgREST cargar su *schema cache*.
+   - Se purgó `price_history` conservando los últimos 7 días (`33,006` filas / `6.1 MB`), bajando la BD a **`319 MB`**, y se validó `price_history_printing_id_fkey` (`4.98s`, `convalidated = true`) tras reinicio y upgrade a tier Micro.
+   - Se agregó limpieza automática en `scripts/sync/mtg/ck_sync.py` (fase `8b`) para podar filas con más de **7 días** en lotes de `50,000`.
+2. **Rotación de Claves Admin y Limpieza de Secretos en Repo**:
+   - Se rotaron las contraseñas de `admin@geeko.com` y `carlos.cedeno.balbas@gmail.com` en producción (`$2a$10$`) y se revocaron sus sesiones y *refresh tokens* previos.
+   - Se eliminaron credenciales hardcodeadas de `frontend/tests/e2e/auth.setup.ts` (`PLAYWRIGHT_ADMIN_EMAIL`/`PLAYWRIGHT_ADMIN_PASSWORD`) y `supabase/FIX_ADMIN_AUTH.sql`, y se desvinculó `frontend/playwright/.auth/user.json` de git.
+3. **Hardening de Seguridad y Optimización de Índices (`20261129000001` & `20261129000002`)**:
+   - Se añadieron guardas `is_admin()`/`service_role`, `SET search_path = public` y `REVOKE FROM PUBLIC, anon` sobre las 8 RPCs administrativas expuestas (`update_product_stock`, `update_order_status`, `soft_delete_order`, `delete_order_item_v1`, `get_inventory_for_export`, `preview_bulk_egress`, `bulk_egress_inventory`, `bulk_import_inventory`) y triggers `SECURITY DEFINER`.
+   - Se cambió `public.products_with_prices` a `security_invoker = true` y se creó la política pública `SELECT` en `public.sets`.
+   - Se crearon índices parciales en `public.products` (`idx_products_offers_stock`, `idx_products_game_stock`), índices para las 31 Foreign Keys sin cubrir, se eliminaron 5 índices sin uso + 1 duplicado (`cart_items_cart_product_key`), y se ejecutó `VACUUM ANALYZE`.
+
+### Validación Técnica
+- **Frontend Build (`npm run build`)**: PASS (`11.56s`).
+- **Python Unit (`pytest tests/unit/ -q`)**: `34 passed`.
+- **Supabase Advisors**: `unindexed_foreign_keys` `31 → 0`, `duplicate_index` `1 → 0`, `security_definer_view` `1 → 0`, `anon_security_definer_function_executable` `41 → 22` (0 admin/triggers).
+- **Pruebas SQL directas**: `ROLE anon` bloqueado en `update_product_stock`, `sets` accesible (`1081`), `OFFERS_PLAN` usando `Index Scan` sobre `idx_products_offers_stock`.

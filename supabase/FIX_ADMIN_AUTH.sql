@@ -11,7 +11,7 @@ DO $$
 DECLARE
   new_user_id UUID := '00000000-0000-0000-0000-000000000001'; -- ID estático para consistencia en dev
   user_email TEXT := 'admin@geeko.com';
-  user_pass TEXT := 'admin123';
+  user_pass TEXT := 'CHANGE_ME_LOCAL_DEV_ONLY'; -- Solo uso local; nunca usar claves débiles en producción
   existing_id UUID;
 BEGIN
   -- 1. Buscar si el usuario ya existe por email

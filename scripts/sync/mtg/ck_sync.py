@@ -286,6 +286,31 @@ def run_ck_sync():
             except Exception as pe:
                 logger.warning(f"Failed to query modified products for Odoo: {pe}")
 
+            # 8b. Retention cleanup: prune price_history older than 7 days in small batches
+            try:
+                total_pruned = 0
+                for _ in range(10):
+                    cur.execute("""
+                        DELETE FROM public.price_history
+                        WHERE id IN (
+                            SELECT id
+                            FROM public.price_history
+                            WHERE timestamp < NOW() - INTERVAL '7 days'
+                            ORDER BY timestamp ASC
+                            LIMIT 50000
+                        )
+                    """)
+                    deleted = cur.rowcount
+                    conn.commit()
+                    total_pruned += deleted
+                    if deleted < 50000:
+                        break
+                if total_pruned > 0:
+                    logger.info(f"Pruned {total_pruned} price_history rows older than 7 days.")
+            except Exception as re:
+                conn.rollback()
+                logger.warning(f"price_history retention cleanup skipped: {re}")
+
         conn.commit()
 
         # 9. Odoo Sync Integration for products modified during this run
