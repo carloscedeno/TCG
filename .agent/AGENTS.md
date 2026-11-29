@@ -129,5 +129,7 @@ Artefactos del Compound step:
 
 - ✅ **Grid Variante Más Cara, Detalle 3 Bloques Compacto & Normalización de Variantes (Nov 2026)**: Catálogo prioriza la variante disponible más costosa manteniendo stock agregado total; detalle en 3 bloques (desktop compacto y stack vertical móvil) con 6 legalidades MTG, código `#` y lista separada Foil/Normal en `CardDetailBlocks.tsx`; resolución de IDs sintéticos `-foil`/`-nonfoil` en `CardModal.tsx`; y normalización de sufijos parentéticos en BD y `sortswift-sync`.
 
+- ✅ **Remediación Saturación DB, Polling Admin & Hardening de Seguridad (Nov 2026)**: Purga de `price_history` a 7 días + retención automática en `ck_sync.py`; índice `idx_card_printings_updated_at_desc` (`0.164 ms`) y eliminación de polling 30 s en `AdminDashboard.tsx`; guardas `is_admin()`/`search_path` en 8 RPCs admin y cobertura de los 31 FKs sin índice (`20261129000001`–`20261129000002`).
+
 - ✅ **Purga `price_history`, Rotación Admin y Hardening Seguridad/Performance (Nov 2026)**: Purga de `price_history` de `2,459 MB` a `6.1 MB` (BD `2,770 MB → 319 MB`) con retención automática de 7 días en `ck_sync.py`; rotación de claves admin + limpieza de secretos en repo; guardas `is_admin()`/`service_role` + `REVOKE FROM anon` en 8 RPCs administrativos (`20261129000001`); vista `products_with_prices` con `security_invoker = true`; política `SELECT` pública en `sets`; e índices de ofertas/stock + cobertura de las 31 FKs sin índice (`20261129000002`).
 

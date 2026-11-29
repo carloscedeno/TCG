@@ -927,3 +927,7 @@ ole). Se blindó mediante el trigger BEFORE UPDATE 	rg_prevent_role_escalation.
 - **Python Unit (`pytest tests/unit/ -q`)**: `34 passed`.
 - **Supabase Advisors**: `unindexed_foreign_keys` `31 → 0`, `duplicate_index` `1 → 0`, `security_definer_view` `1 → 0`, `anon_security_definer_function_executable` `41 → 22` (0 admin/triggers).
 - **Pruebas SQL directas**: `ROLE anon` bloqueado en `update_product_stock`, `sets` accesible (`1081`), `OFFERS_PLAN` usando `Index Scan` sobre `idx_products_offers_stock`.
+- **Remediación Complementaria (`2ad190d2` & `20261128000002`)**:
+  - Se eliminó el polling `setInterval(..., 30000)` y el filtro `.neq('printing_id', ...)` en `frontend/src/pages/Admin/AdminDashboard.tsx` (desplegado en Cloudflare Pages `23938811`).
+  - Se creó `idx_card_printings_updated_at_desc` (`(updated_at DESC) WHERE updated_at IS NOT NULL`, `NULLS FIRST` compatible con PostgREST `order=updated_at.desc`, bajando la query de `7.8 s` a `0.164 ms` en `EXPLAIN ANALYZE`) y `idx_orders_created_at_desc`.
+  - Reporte de incidente documentado en `docs/incident_reports/2026-11-28_postgres_io_collapse_and_auth_timeouts.md`.
