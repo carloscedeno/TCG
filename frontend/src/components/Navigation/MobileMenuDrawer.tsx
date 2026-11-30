@@ -125,6 +125,9 @@ export const MobileMenuDrawer: React.FC<MobileMenuDrawerProps> = ({ isOpen, onCl
                                         </span>
                                     </div>
                                 </div>
+                                <span className="bg-red-600 text-white text-[9px] font-black px-2 py-0.5 rounded-md rotate-3 shadow-md uppercase tracking-wider shrink-0">
+                                    NUEVO
+                                </span>
                             </button>
                         </div>
 

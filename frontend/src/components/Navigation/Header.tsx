@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react';
 import { Link, useSearchParams, useNavigate, useLocation } from 'react-router-dom';
-import { ShoppingCart } from 'lucide-react';
+import { ShoppingCart, Sparkles } from 'lucide-react';
 import { SearchBar } from '../SearchBar/SearchBar';
 import { UserMenu } from './UserMenu';
 import { useAuth } from '../../context/AuthContext';
@@ -70,7 +70,7 @@ export const Header = ({ onCartOpen, cartCount }: HeaderProps) => {
                         { name: 'Home', path: '/' },
                         { name: 'Artilugios', path: '/?tab=catalog' },
                         { name: 'Hechizos', path: '/?tab=marketplace&game=MTG&category=Singles' },
-                        { name: 'Verificar Lista', path: '/verificar-lista' },
+                        { name: 'Verificar Lista', path: '/verificar-lista', isNew: true },
                         { name: 'Buscamos', path: '/buscamos' },
                         { name: 'Misiones', path: '/tournaments' },
                         { name: 'Rankings', path: '/rankings' },
@@ -79,10 +79,23 @@ export const Header = ({ onCartOpen, cartCount }: HeaderProps) => {
                         <Link 
                             key={item.name}
                             to={item.path}
-                            className="text-sm xl:text-base font-bold text-neutral-600 dark:text-text-low hover:text-black dark:hover:text-text-high transition-all relative group py-2"
+                            className={`text-sm xl:text-base font-bold transition-all relative group py-2 flex items-center gap-1.5 whitespace-nowrap ${
+                                item.isNew
+                                    ? 'text-black dark:text-white'
+                                    : 'text-neutral-600 dark:text-text-low hover:text-black dark:hover:text-text-high'
+                            }`}
                         >
-                            {item.name}
-                            {item.name === 'Home' && !searchParams.get('tab') && (
+                            {item.isNew && (
+                                <Sparkles size={14} className="text-geeko-cyan animate-pulse shrink-0" />
+                            )}
+                            <span>{item.name}</span>
+                            {item.isNew && (
+                                <span className="bg-red-600 text-white text-[8px] font-black px-1.5 py-0.5 rounded-md rotate-6 shadow-md animate-pulse uppercase tracking-wider leading-none -mt-2">
+                                    NUEVO
+                                </span>
+                            )}
+                            {((item.name === 'Home' && location.pathname === '/' && !searchParams.get('tab')) ||
+                              (item.path === '/verificar-lista' && location.pathname === '/verificar-lista')) && (
                                 <div className="absolute bottom-0 left-0 w-1/2 h-0.5 bg-black dark:bg-white rounded-full" />
                             )}
                             <div className="absolute bottom-0 left-0 w-0 group-hover:w-full h-0.5 bg-black dark:bg-white transition-all duration-300 rounded-full" />
