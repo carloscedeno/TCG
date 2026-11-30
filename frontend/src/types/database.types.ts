@@ -718,6 +718,7 @@ export type Database = {
           is_active: boolean | null
           link_url: string | null
           subtitle: string | null
+          target_device: string
           title: string | null
           updated_at: string | null
         }
@@ -731,6 +732,7 @@ export type Database = {
           is_active?: boolean | null
           link_url?: string | null
           subtitle?: string | null
+          target_device?: string
           title?: string | null
           updated_at?: string | null
         }
@@ -744,6 +746,7 @@ export type Database = {
           is_active?: boolean | null
           link_url?: string | null
           subtitle?: string | null
+          target_device?: string
           title?: string | null
           updated_at?: string | null
         }

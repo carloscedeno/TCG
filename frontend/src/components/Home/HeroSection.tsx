@@ -1,7 +1,8 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import { fetchBanners } from '../../utils/api';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
 import { Link } from 'react-router-dom';
+import { filterBannersByDevice } from '../../utils/bannerDevice';
 
 interface Banner {
     id: string;
@@ -10,6 +11,7 @@ interface Banner {
     image_url: string;
     link_url: string;
     category: string;
+    target_device?: string;
 }
 
 interface HeroSectionProps {
@@ -20,6 +22,18 @@ export const HeroSection: React.FC<HeroSectionProps> = ({ gameCode }) => {
     const [banners, setBanners] = useState<Banner[]>([]);
     const [currentIndex, setCurrentIndex] = useState(0);
     const [loading, setLoading] = useState(true);
+    const [isMobileViewport, setIsMobileViewport] = useState(() =>
+        typeof window !== 'undefined' ? window.matchMedia('(max-width: 639px)').matches : false
+    );
+
+    useEffect(() => {
+        if (typeof window === 'undefined' || !window.matchMedia) return;
+        const mql = window.matchMedia('(max-width: 639px)');
+        const onChange = (e: MediaQueryListEvent) => setIsMobileViewport(e.matches);
+        setIsMobileViewport(mql.matches);
+        mql.addEventListener('change', onChange);
+        return () => mql.removeEventListener('change', onChange);
+    }, []);
 
     useEffect(() => {
         const loadHeroData = async () => {
@@ -76,37 +90,46 @@ export const HeroSection: React.FC<HeroSectionProps> = ({ gameCode }) => {
         setCurrentIndex(0); // Reset index when gameCode changes
     }, [gameCode]);
 
+    const visibleBanners = useMemo(
+        () => filterBannersByDevice(banners, isMobileViewport, true),
+        [banners, isMobileViewport]
+    );
+
+    useEffect(() => {
+        setCurrentIndex(0);
+    }, [visibleBanners.length, isMobileViewport]);
+
     // Auto-advance every 6 seconds
     useEffect(() => {
-        if (banners.length <= 1) return;
+        if (visibleBanners.length <= 1) return;
         const timer = setInterval(() => {
-            setCurrentIndex((prev) => (prev + 1) % banners.length);
+            setCurrentIndex((prev) => (prev + 1) % visibleBanners.length);
         }, 6000);
         return () => clearInterval(timer);
-    }, [banners.length]);
+    }, [visibleBanners.length]);
 
     const nextSlide = () => {
-        if (banners.length === 0) return;
-        setCurrentIndex((prev) => (prev + 1) % banners.length);
+        if (visibleBanners.length === 0) return;
+        setCurrentIndex((prev) => (prev + 1) % visibleBanners.length);
     };
 
     const prevSlide = () => {
-        if (banners.length === 0) return;
-        setCurrentIndex((prev) => (prev - 1 + banners.length) % banners.length);
+        if (visibleBanners.length === 0) return;
+        setCurrentIndex((prev) => (prev - 1 + visibleBanners.length) % visibleBanners.length);
     };
 
     if (loading) {
         return (
             <div className="space-y-3">
                 <div className="h-6 w-64 bg-neutral-800/50 rounded-lg animate-pulse" />
-                <div className="w-full aspect-[3.5/1] rounded-2xl bg-neutral-900/50 animate-pulse flex items-center justify-center border border-white/5">
+                <div className="w-full aspect-[2/1] sm:aspect-[3.5/1] rounded-2xl bg-neutral-900/50 animate-pulse flex items-center justify-center border border-white/5">
                     <span className="text-neutral-500 font-bold uppercase tracking-[0.3em] text-xs">Cargando...</span>
                 </div>
             </div>
         );
     }
 
-    const currentItem = banners[currentIndex];
+    const currentItem = visibleBanners[currentIndex] || visibleBanners[0];
     if (!currentItem) return null;
 
     return (
@@ -137,7 +160,7 @@ export const HeroSection: React.FC<HeroSectionProps> = ({ gameCode }) => {
                 </Link>
 
                 {/* Navigation arrows — subtle, inside the banner */}
-                {banners.length > 1 && (
+                {visibleBanners.length > 1 && (
                     <>
                         <button
                             onClick={(e) => { e.preventDefault(); prevSlide(); }}
@@ -155,9 +178,9 @@ export const HeroSection: React.FC<HeroSectionProps> = ({ gameCode }) => {
                 )}
 
                 {/* Indicators — bottom center */}
-                {banners.length > 1 && (
+                {visibleBanners.length > 1 && (
                     <div className="absolute bottom-4 left-1/2 -translate-x-1/2 flex gap-2 z-20">
-                        {banners.map((_, i) => (
+                        {visibleBanners.map((_, i) => (
                             <button
                                 key={i}
                                 onClick={(e) => { e.preventDefault(); setCurrentIndex(i); }}
