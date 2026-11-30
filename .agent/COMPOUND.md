@@ -952,3 +952,22 @@ ole). Se blindó mediante el trigger BEFORE UPDATE 	rg_prevent_role_escalation.
 ### Validación Técnica
 - **Batería completa (`.\run_tests.ps1 -Mode full`)**: Build PASS (`15.3s`), Python Unit `34 passed`, Jest `11 suites / 47 passed` (incluye `CardDetailBlocks.test.tsx` y `bannerDevice.test.tsx`), Python Integration `1 passed`, Playwright Smoke `6 passed`.
 - **Verificación en vivo (`https://geekorium.shop`)**: Capturas Playwright confirmando *Cenn's Tactician* nítido en inglés bajo `RUS`, banners `1920×540` en Desktop y `1100×540` en Mobile Home / `?game=PKM`.
+
+---
+
+## 📅 Sesión 2026-11-30 (Parte 2) — Restauración de Volteo de Cartas Duales (DFC) y UI Centrada con Hover
+
+### Qué se resolvió
+1. **Backfill SQL de `card_faces` para DFCs ingresadas por SortSwift (`20261130000002_backfill_dfc_card_faces.sql`)**:
+   - Cartas transformables MTG importadas desde SortSwift/TCGplayer (ej. *Sephiroth, Fabled SOLDIER* `FIN #317`/`#115`) existían bajo nombre solo frontal con `card_faces = NULL`, mientras Scryfall guardaba ambas caras con `image_uris` bajo `<Frente> // <Reverso>` en `card_printings.card_faces`.
+   - Se aplicó migración SQL en PROD y DEV para copiar `card_faces` desde las impresiones Scryfall equivalentes (`set_code + collector_number` o prefijo `<Front> // %`) y se añadió fallback por prefijo en `sortswift-sync/index.ts` (`v4` PROD / `v9` DEV).
+2. **Lectura y propagación de `card_faces` en Edge Functions y Cliente (`api`, `tcg-api`, `api.ts`, `cardLanguage.ts`, `CardModal.tsx`, `CardDetail.tsx`)**:
+   - Se corrigió `api` (`v71` PROD / `v13` DEV) y `tcg-api` (`v62` PROD / `v23` DEV) para leer `printing.card_faces` (en lugar del inexistente `cardData.card_faces`) y exponer `card_faces` en `all_versions`.
+   - Se creó `getTwoSidedFaces` en `frontend/src/utils/cardLanguage.ts` para habilitar el volteo solo cuando el reverso posee `image_url` o `image_uris` propios (excluyendo cartas split/adventure de una sola cara física).
+3. **Corrección de imagen y UX del botón en `CardDetailBlocks.tsx` (`f72dc343`, `5d1cb840` → PROD `efa557c4`, `e7422245`)**:
+   - Se corrigió el bloqueo donde `activeVersion?.image_url` sobrescribía `currentImage` del reverso.
+   - Tras feedback visual de producción donde `bottom-3 right-3` tapaba la caja `3/3` / `5/5`, se reubicó `[data-testid="flip-card-button"]` al **centro exacto** (`top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2`) con transparencia sutil en reposo (`opacity-45`) y realce cyan en hover (`group-hover/card:opacity-85`, `hover:!opacity-100`).
+
+### Validación Técnica
+- **Batería completa (`.\run_tests.ps1 -Mode full`)**: Vite Build PASS, Python Unit `34 passed`, Jest `12 suites / 53 passed` (incluye 4/4 en `CardDetailBlocks.test.tsx`), Python Integration `1 passed`, Playwright Smoke `6 passed`.
+- **Verificación en vivo (`https://geekorium.shop`)**: Confirmado en *Sephiroth, Fabled SOLDIER* (`FIN #317`) el volteo ida y vuelta hacia *Sephiroth, One-Winged Angel* (`488×680`), con `3/3` libre, `opacity: 0.45` en reposo y `opacity: 1` en hover.

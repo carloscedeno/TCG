@@ -2650,3 +2650,14 @@ enderVersionsContent), garantizando experiencia *Above the Fold* en smartphones.
 - **Problema**: Un banner panorámico Desktop (`1920×540` / `3.5:1`) y un banner Mobile (`1100×540` / `2:1`) necesitan artes independientes cuando llevan tipografía integrada, pero los admin pages (`BannersPage.tsx` y `TcgBannersPage.tsx`) duplicaban ~85% del código sin selector de dispositivo ni preview in-page.
 - **Solución**: Columna `target_device` (`'both' | 'desktop' | 'mobile'`) en `hero_banners` (`20261130000001`), filtro en `HeroSection.tsx` con `matchMedia('(max-width: 639px)')` + fallback automático, y extracción de `BannerManager.tsx` + `BannerPreviewModal.tsx` reutilizables con checks editables Desktop/Mobile.
 - **Regla Derivada**: Mantener una única fuente CRUD/UI parametrizada por `scope` entre pantallas administrativas espejo, y previsualizar ambos viewports (`3.5:1` desktop vs `2:1` mobile) dentro de la misma ventana modal sin salir de la navegación.
+
+### 80. Cartas Duales (DFC) Importadas desde SortSwift y Posicionamiento del Botón de Volteo (Nov 2026)
+- **Problema**:
+  1. Las DFC de MTG importadas por SortSwift (ej. *Sephiroth, Fabled SOLDIER*) ingresaban solo con el nombre frontal y `card_faces = NULL`, mientras Scryfall guardaba `card_faces` completos bajo `<Front> // <Back>` en `card_printings.card_faces`.
+  2. Las Edge Functions `api` y `tcg-api` leían `cardData.card_faces` (columna inexistente en `cards`), omitían `card_faces` en `all_versions`, y `CardDetailBlocks.tsx` sobrescribía la imagen trasera con `activeVersion?.image_url`.
+  3. Un botón flotante de volteo en `bottom-3 right-3` tapa directamente el cuadro de fuerza y defensa (`3/3`, `5/5`) de criaturas MTG.
+- **Solución**:
+  1. Backfill SQL (`20261130000002`) y fallback de prefijo `<Front> // %` en `sortswift-sync`.
+  2. Leer `printing.card_faces` + propagar `v.card_faces` en `api`/`tcg-api`/`api.ts`, filtrar reversos reales con `getTwoSidedFaces`, y no sobrescribir `currentImage` cuando `hasMultipleFaces` está activo.
+  3. Centrar `[data-testid="flip-card-button"]` sobre la carta (`top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2`) con opacidad sutil (`opacity-45`) y realce en hover (`group-hover/card:opacity-85 hover:!opacity-100`).
+- **Regla Derivada**: `card_faces` reside en `card_printings` (nunca en `cards`), el botón de volteo debe ir centrado y semitransparente para no obstruir fuerza/resistencia ni cajas de texto, y antes de hacer merge `dev` -> `main` hay que verificar que todas las RPCs nuevas de `dev` existan en PROD para no promover features incompletas.

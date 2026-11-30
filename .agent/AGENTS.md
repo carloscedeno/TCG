@@ -135,3 +135,5 @@ Artefactos del Compound step:
 
 - ✅ **Inventario Multilenguaje, Imagen Inglesa Nítida y Banners Desktop/Mobile + Preview In-Page (Nov 2026)**: Restricción única `products_unique_item` ampliada a `(printing_id, condition, finish, language)` (`20261128000001`) + `normalizeSyncLanguage` en `sortswift-sync`; fix en `CardImage.tsx`/`CardModal.tsx`/`CardDetail.tsx` para mantener imagen de referencia en inglés nítida al cambiar de idioma; división `target_device` (`desktop`/`mobile`/`both`) en `hero_banners` (`20261130000001`) con checks editables en `BannerManager.tsx`, filtrado responsivo en `HeroSection.tsx` y simulador in-page `BannerPreviewModal.tsx`.
 
+- ✅ **Restauración de Cartas Duales (DFC) SortSwift y Botón de Volteo Centrado (Nov 2026)**: Backfill SQL de `card_faces` en `card_printings` (`20261130000002`) + fallback `<Front> // %` en `sortswift-sync`, lectura de `printing.card_faces` y `all_versions` en `api`/`tcg-api`/`api.ts`, filtro `getTwoSidedFaces` en `cardLanguage.ts`, y botón centrado translúcido con hover en `CardDetailBlocks.tsx` para no tapar fuerza/defensa.
+
