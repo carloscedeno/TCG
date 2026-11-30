@@ -931,3 +931,24 @@ ole). Se blindó mediante el trigger BEFORE UPDATE 	rg_prevent_role_escalation.
   - Se eliminó el polling `setInterval(..., 30000)` y el filtro `.neq('printing_id', ...)` en `frontend/src/pages/Admin/AdminDashboard.tsx` (desplegado en Cloudflare Pages `23938811`).
   - Se creó `idx_card_printings_updated_at_desc` (`(updated_at DESC) WHERE updated_at IS NOT NULL`, `NULLS FIRST` compatible con PostgREST `order=updated_at.desc`, bajando la query de `7.8 s` a `0.164 ms` en `EXPLAIN ANALYZE`) y `idx_orders_created_at_desc`.
   - Reporte de incidente documentado en `docs/incident_reports/2026-11-28_postgres_io_collapse_and_auth_timeouts.md`.
+
+---
+
+## 📅 Sesión 2026-11-30 — Inventario Multilenguaje, Nitidez de Arte en Inglés y Banners Desktop/Mobile + Preview In-Page
+
+### Qué se resolvió
+1. **Separación real por idioma en `products` y `sortswift-sync` (`20261128000001` & `5f8947e4`)**:
+   - `products_unique_item` pasó de `(printing_id, condition, finish)` a `(printing_id, condition, finish, language)` junto con `add_to_cart_v2` y `bulk_import_inventory` en PROD y DEV.
+   - `sortswift-sync` (`v3` PROD, `v8` DEV) normaliza `variant.language` mediante `normalizeSyncLanguage`, selecciona e indexa por idioma y usa `onConflict: "printing_id,condition,finish,language"`. Al sincronizar en vivo PROD restauró `379` filas separadas por idioma (ej. *Cenn's Tactician* dividido en `EN` `5` + `RU` `2`).
+2. **Corrección de desenfoque al cambiar idioma (`CardImage.tsx`, `CardModal.tsx`, `CardDetail.tsx` — `b82ad607`)**:
+   - `CardImage.tsx` dejó de reiniciar `isLoaded` cuando solo cambia `fallbackSrc` (`undefined` → `_RU.jpg`) manteniendo `src` idéntico (`opacity-100` sin quedar atrapado en el placeholder `blur-sm`).
+   - `CardModal.tsx` y `CardDetail.tsx` aplican `resolveReferenceCardImage` ya durante la precarga inicial.
+3. **División Desktop / Mobile en Banners + Vista Previa In-Page (`20261130000001` & `c142a636`)**:
+   - Se añadió `target_device` (`'both' | 'desktop' | 'mobile'`) a `public.hero_banners` en PROD y DEV y el helper `frontend/src/utils/bannerDevice.ts`.
+   - `HeroSection.tsx` filtra por viewport (`<= 639 px`) con fallback automático si un scope no tiene artes dedicados.
+   - Se unificaron `BannersPage.tsx` y `TcgBannersPage.tsx` en `BannerManager.tsx` (checks editables Desktop/Mobile al crear o editar, filtros y contadores por dispositivo) + `BannerPreviewModal.tsx` (simulador in-page Desktop `3.5:1` / Mobile `2:1`).
+   - Se subieron los 3 banners mobile de prueba (`mobile-home-1-nuevas-cartas.jpg`, `mobile-home-2-bienvenido.jpg`, `mobile-tcg-construccion.jpg`) en `frontend/public/banners/` y se sembraron en `hero_banners` (Home Mobile + 7 TCGs sin catálogo) dejando los `1920×540` existentes en `desktop`.
+
+### Validación Técnica
+- **Batería completa (`.\run_tests.ps1 -Mode full`)**: Build PASS (`15.3s`), Python Unit `34 passed`, Jest `11 suites / 47 passed` (incluye `CardDetailBlocks.test.tsx` y `bannerDevice.test.tsx`), Python Integration `1 passed`, Playwright Smoke `6 passed`.
+- **Verificación en vivo (`https://geekorium.shop`)**: Capturas Playwright confirmando *Cenn's Tactician* nítido en inglés bajo `RUS`, banners `1920×540` en Desktop y `1100×540` en Mobile Home / `?game=PKM`.

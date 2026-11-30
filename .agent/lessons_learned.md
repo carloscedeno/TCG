@@ -2633,3 +2633,20 @@ enderVersionsContent), garantizando experiencia *Above the Fold* en smartphones.
   1. Crear `idx_card_printings_updated_at_desc` sobre `public.card_printings (updated_at DESC) WHERE updated_at IS NOT NULL` (reduciendo la consulta de `7,828 ms` a `0.164 ms` mediante `Index Only Scan`) y `idx_orders_created_at_desc` sobre `public.orders (created_at DESC)` (`20261128000002_fix_card_printings_updated_at_index.sql`).
   2. Eliminar el `setInterval` de 30 s y el filtro obsoleto `.neq('printing_id', ...)` en `frontend/src/pages/Admin/AdminDashboard.tsx`.
 - **Regla Derivada**: En PostgreSQL, los índices `DESC` para PostgREST `order=<col>.desc` deben respetar el orden por defecto (`NULLS FIRST`, o usar filtro explícito `nullsfirst: false` en el cliente) y validar con `EXPLAIN ANALYZE` que `idx_scan` aumente; nunca dejar polling `setInterval` en paneles administrativos sobre tablas grandes.
+
+### 78. Multilenguaje en `products` y Bug de `fallbackSrc` Desenfocado en `CardImage` (Nov 2026)
+- **Problema**:
+  1. Copias físicas de un mismo `printing_id`, `condition` y `finish` pero distinto idioma (ej. *Cenn's Tactician* NM Nonfoil en `EN` qty `5` + `RU` qty `2`) colapsaban en una sola fila `EN` (`stock: 7`).
+  2. Al cambiar de `ENG` a `RUS` en `CardModal`, la imagen principal (`17960.jpg` en inglés) pasaba de `opacity-100` a quedarse atascada en el placeholder borroso (`opacity-50 blur-sm`).
+- **Causa Raíz**:
+  1. `products_unique_item` y `sortswift-sync` (`onConflict: "printing_id,condition,finish"`) omitían `language` de la clave única.
+  2. En `CardImage.tsx`, `useEffect(..., [src, fallbackSrc])` ponía `isLoaded = false`, mientras el efecto `[optimizedSrc]` no volvía a dispararse cuando solo cambiaba `fallbackSrc` (`undefined` → `_RU.jpg`), ni el navegador re-emitía `onLoad` por mantener exactamente el mismo `<img src>`. Además `CardModal`/`CardDetail` mostraban raw `initialImage` antes de terminar `fetchCardDetails`.
+- **Solución**:
+  1. Incluir `language` en `products_unique_item` (`20261128000001`), `add_to_cart_v2`, `bulk_import_inventory` y `sortswift-sync` (`normalizeSyncLanguage`).
+  2. Separar el reset de fallbacks (`[src]`) de la verificación de `img.complete` (`[optimizedSrc]`) en `CardImage.tsx` y resolver la imagen inicial con `resolveReferenceCardImage` en `CardModal.tsx` y `CardDetail.tsx`.
+- **Regla Derivada**: En componentes `<img>` con placeholder progresivo, nunca resetear `isLoaded` cuando únicamente cambia una prop auxiliar (`fallbackSrc`); el estado de carga solo debe depender del `optimizedSrc` efectivo.
+
+### 79. División Responsive Desktop/Mobile de `hero_banners` sin Duplicación en Admin (Nov 2026)
+- **Problema**: Un banner panorámico Desktop (`1920×540` / `3.5:1`) y un banner Mobile (`1100×540` / `2:1`) necesitan artes independientes cuando llevan tipografía integrada, pero los admin pages (`BannersPage.tsx` y `TcgBannersPage.tsx`) duplicaban ~85% del código sin selector de dispositivo ni preview in-page.
+- **Solución**: Columna `target_device` (`'both' | 'desktop' | 'mobile'`) en `hero_banners` (`20261130000001`), filtro en `HeroSection.tsx` con `matchMedia('(max-width: 639px)')` + fallback automático, y extracción de `BannerManager.tsx` + `BannerPreviewModal.tsx` reutilizables con checks editables Desktop/Mobile.
+- **Regla Derivada**: Mantener una única fuente CRUD/UI parametrizada por `scope` entre pantallas administrativas espejo, y previsualizar ambos viewports (`3.5:1` desktop vs `2:1` mobile) dentro de la misma ventana modal sin salir de la navegación.
