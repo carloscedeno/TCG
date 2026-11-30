@@ -3,7 +3,7 @@ import { createPortal } from 'react-dom';
 import { X } from 'lucide-react';
 import { fetchCardDetails, addToCart } from '../../utils/api';
 import { getTcgConfig, normalizeGameCode } from '../../config/tcgRegistry';
-import { normalizeLanguageCode, groupCardVersions, resolveActiveVersion, resolveReferenceCardImage } from '../../utils/cardLanguage';
+import { normalizeLanguageCode, groupCardVersions, resolveActiveVersion, resolveReferenceCardImage, getTwoSidedFaces } from '../../utils/cardLanguage';
 import { CardDetailBlocks } from './CardDetailBlocks';
 import { useSeoMeta, buildCardProductSeo } from '../../hooks/useSeoMeta';
 
@@ -331,9 +331,14 @@ export const CardModal: React.FC<CardModalProps> = ({ isOpen, onClose, cardId, i
         return resolveActiveVersion(activeGroup, selectedFinish, selectedLanguage);
     }, [activeGroup, selectedFinish, selectedLanguage]);
 
-    // Detect DFC only if multiple faces actually exist in card data
-    const hasMultipleFaces = !!(details?.card_faces && details.card_faces.length > 1);
-    const currentFace = hasMultipleFaces ? (details?.card_faces?.[currentFaceIndex] || {}) : details;
+    useEffect(() => {
+        setCurrentFaceIndex(0);
+    }, [activePrintingId]);
+
+    // Detect DFC only when valid two-sided artwork exists (excludes split/adventure cards)
+    const activeFaces = getTwoSidedFaces((activeVersion as any)?.card_faces || details?.card_faces);
+    const hasMultipleFaces = !!activeFaces;
+    const currentFace = activeFaces ? (activeFaces[currentFaceIndex] || activeFaces[0]) : details;
     const resolvedPreloadImage = useMemo(() => {
         const rawFallback = details?.image_url || initialImage || (initialData as any)?.image_url || '';
         if (details?.is_accessory || !rawFallback) return rawFallback;
@@ -346,8 +351,10 @@ export const CardModal: React.FC<CardModalProps> = ({ isOpen, onClose, cardId, i
             collectorNumber: details?.collector_number || (initialData as any)?.collector_number,
         }).imageUrl || rawFallback;
     }, [details, initialImage, initialData, selectedLanguage]);
-    const currentImage = hasMultipleFaces
-        ? ((currentFace as any)?.image_url || (currentFace as any)?.image_uris?.normal || (currentFace as any)?.image_uris?.large || (currentFace as any)?.image_uris?.png || resolvedPreloadImage)
+    const currentImage = activeFaces
+        ? (currentFaceIndex === 0
+            ? (activeVersion?.image_url || (currentFace as any)?.image_url || (currentFace as any)?.image_uris?.normal || (currentFace as any)?.image_uris?.large || (currentFace as any)?.image_uris?.png || resolvedPreloadImage)
+            : ((currentFace as any)?.image_url || (currentFace as any)?.image_uris?.normal || (currentFace as any)?.image_uris?.large || (currentFace as any)?.image_uris?.png || resolvedPreloadImage))
         : (activeVersion?.image_url || resolvedPreloadImage);
 
     const modalSeoConfig = useMemo(() => {

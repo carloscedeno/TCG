@@ -136,7 +136,10 @@ export const CardDetailBlocks: React.FC<CardDetailBlocksProps> = ({
     }, [selectedLanguage, activeVersion?.language, details?.language, availableLanguages]);
 
     const displayImage = useMemo(() => {
-        if (!hasMultipleFaces && allImages.length > 1) {
+        if (hasMultipleFaces) {
+            return currentImage || activeVersion?.image_url || '';
+        }
+        if (allImages.length > 1) {
             return allImages[carouselIdx] || currentImage;
         }
         return activeVersion?.image_url || currentImage;
@@ -332,6 +335,8 @@ export const CardDetailBlocks: React.FC<CardDetailBlocksProps> = ({
                                     onFlipFace();
                                 }}
                                 aria-label="Voltear carta"
+                                title="Voltear carta (ver reverso)"
+                                data-testid="flip-card-button"
                                 className="absolute bottom-3 right-3 p-2.5 bg-black/80 hover:bg-geeko-cyan text-white hover:text-black rounded-full border border-white/20 backdrop-blur-md transition-all z-30 shadow-xl"
                             >
                                 <RotateCw size={16} />

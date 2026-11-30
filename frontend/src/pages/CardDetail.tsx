@@ -2,7 +2,7 @@ import React, { useEffect, useState, useMemo } from 'react';
 import { useParams, useNavigate, Link, useSearchParams, useLocation } from 'react-router-dom';
 import { Loader2, ArrowLeft, AlertCircle } from 'lucide-react';
 import { fetchCardDetails, addToCart } from '../utils/api';
-import { normalizeLanguageCode, groupCardVersions, resolveActiveVersion, resolveReferenceCardImage } from '../utils/cardLanguage';
+import { normalizeLanguageCode, groupCardVersions, resolveActiveVersion, resolveReferenceCardImage, getTwoSidedFaces } from '../utils/cardLanguage';
 import { useAuth } from '../context/AuthContext';
 import { Header } from '../components/Navigation/Header';
 import { useCart } from '../context/CartContext';
@@ -174,7 +174,10 @@ export const CardDetail: React.FC = () => {
     };
 
     const isDFC = details?.name?.includes(' // ');
-    const hasMultipleFaces = !!(details?.card_faces && details.card_faces.length > 1);
+
+    useEffect(() => {
+        setCurrentFaceIndex(0);
+    }, [activePrintingId]);
 
     const versionGroups = useMemo(() => {
         const inStockVersions = (Array.isArray(details?.all_versions) ? details.all_versions : []).filter(
@@ -204,6 +207,11 @@ export const CardDetail: React.FC = () => {
         return resolveActiveVersion(activeGroup, reqFinish, selectedLanguage);
     }, [activeGroup, activeFinish, selectedLanguage]);
 
+    const activeVersionCardFaces = useMemo(() => {
+        return getTwoSidedFaces((activeVersion as any)?.card_faces || details?.card_faces);
+    }, [activeVersion, details?.card_faces]);
+    const hasMultipleFaces = !!activeVersionCardFaces;
+
     const resolvedFallbackImg = useMemo(() => {
         const raw = details?.image_url || initialImage || initialCard?.image_url || '';
         if (details?.is_accessory || !raw) return raw;
@@ -220,9 +228,12 @@ export const CardDetail: React.FC = () => {
     const allImages = useMemo(() => {
         const list: string[] = [];
         let mainImg = activeVersion?.image_url || resolvedFallbackImg;
-        if (details?.card_faces && details.card_faces.length > 0) {
-            const face = details.card_faces[currentFaceIndex];
-            mainImg = face?.image_uris?.normal || face?.image_uris?.large || face?.image_uris?.png || face?.image_url || mainImg;
+        if (activeVersionCardFaces && activeVersionCardFaces.length > 0) {
+            const face = activeVersionCardFaces[currentFaceIndex] || activeVersionCardFaces[0];
+            mainImg =
+                currentFaceIndex === 0
+                    ? (activeVersion?.image_url || face?.image_uris?.normal || face?.image_uris?.large || face?.image_uris?.png || face?.image_url || mainImg)
+                    : (face?.image_uris?.normal || face?.image_uris?.large || face?.image_uris?.png || face?.image_url || mainImg);
         } else if (isDFC && currentFaceIndex === 1 && mainImg) {
             if (mainImg.includes('/front/')) mainImg = mainImg.replace('/front/', '/back/');
             else if (mainImg.includes('.jpg')) mainImg = mainImg.replace('.jpg', '_back.jpg');
@@ -237,7 +248,7 @@ export const CardDetail: React.FC = () => {
             });
         }
         return list;
-    }, [details?.card_faces, currentFaceIndex, activeVersion?.image_url, resolvedFallbackImg, details?.additional_images, isDFC]);
+    }, [activeVersionCardFaces, currentFaceIndex, activeVersion?.image_url, resolvedFallbackImg, details?.additional_images, isDFC]);
 
     const currentImage = allImages[0] || '';
 
