@@ -177,7 +177,8 @@ const Home: React.FC = () => {
           '@type': 'Store',
           name: 'Geekorium Emporio Mágico',
           url: SITE_URL,
-          logo: `${SITE_URL}/branding/Logo.png`,
+          logo: `${SITE_URL}/favicon.jpg`,
+          image: `${SITE_URL}/favicon.jpg`,
           description: 'Tienda de cartas coleccionables y Trading Card Games en Venezuela.',
           address: {
             '@type': 'PostalAddress',

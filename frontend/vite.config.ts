@@ -20,7 +20,7 @@ export default defineConfig(() => {
         skipWaiting: true,
         cleanupOutdatedCaches: true,
       },
-      includeAssets: ['favicon.ico', 'apple-touch-icon.png', 'logo-emporio.png'],
+      includeAssets: ['favicon.ico', 'favicon.jpg', 'apple-touch-icon.png', 'logo-emporio.png'],
       manifest: {
         name: 'Geekorium TCG',
         short_name: 'Geekorium',
@@ -31,14 +31,14 @@ export default defineConfig(() => {
         orientation: 'portrait',
         icons: [
           {
-            src: '/logo-emporio.png',
-            sizes: '192x192',
+            src: '/apple-touch-icon.png',
+            sizes: '180x180',
             type: 'image/png'
           },
           {
-            src: '/logo-emporio.png',
-            sizes: '512x512',
-            type: 'image/png'
+            src: '/favicon.jpg',
+            sizes: '1080x1080',
+            type: 'image/jpeg'
           }
         ]
       }

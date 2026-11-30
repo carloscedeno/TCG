@@ -34,6 +34,7 @@ Plan → Work → Review → [AUDIT ← estás aquí] → Compound
   > Si falla por módulo no instalado: `pip install pytest pytest-asyncio` (ya está en `requirements.txt`)
 
 - [ ] **Edge functions no rotas**: Si se modificó `supabase/functions/`, verificar que el deploy fue exitoso
+- [ ] **Despliegue Cloudflare Pages**: Si hubo cambios en frontend/CI tras `git push`, verificar el estado y logs del despliegue usando el MCP de Cloudflare (`cloudflare_cloudflare`)
 
 ---
 

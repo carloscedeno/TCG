@@ -3,12 +3,14 @@
 
 <head>
   <meta charset="UTF-8" />
-  <link rel="icon" type="image/jpeg" href="/favicon.jpg" />
+  <link rel="icon" href="/favicon.ico" sizes="48x48 96x96 144x144 256x256" />
+  <link rel="icon" type="image/jpeg" href="/favicon.jpg" sizes="1080x1080" />
+  <link rel="shortcut icon" href="/favicon.ico" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="theme-color" content="#0a0a0a" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <link rel="apple-touch-icon" href="/logo-emporio.png" />
+  <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
   <!-- Impact Radius / TCGPlayer Affiliate Verification -->
   <meta name="impact-site-verification" content="d2dc8730-54c5-4d5e-bd23-5c1be90f19d6" />
   
@@ -53,7 +55,11 @@
   <meta property="og:title" content="Geekorium Emporio Mágico" />
   <meta property="og:description"
     content="Geekorium — Tu tienda de cartas coleccionables en Venezuela. Magic: The Gathering, Pokémon, Yu-Gi-Oh!, Lorcana y más." />
-  <meta property="og:image" content="https://geekorium.shop/branding/Logo.png" />
+  <meta property="og:image" content="https://geekorium.shop/favicon.jpg" />
+  <meta property="og:image:type" content="image/jpeg" />
+  <meta property="og:image:width" content="1080" />
+  <meta property="og:image:height" content="1080" />
+  <meta property="og:image:alt" content="Geekorium Emporio Mágico" />
 
   <!-- Twitter -->
   <meta property="twitter:card" content="summary_large_image" />
@@ -61,7 +67,19 @@
   <meta property="twitter:title" content="Geekorium Emporio Mágico" />
   <meta property="twitter:description"
     content="Geekorium — Tu tienda de cartas coleccionables en Venezuela. Magic: The Gathering, Pokémon, Yu-Gi-Oh!, Lorcana y más." />
-  <meta property="twitter:image" content="https://geekorium.shop/branding/Logo.png" />
+  <meta property="twitter:image" content="https://geekorium.shop/favicon.jpg" />
+
+  <!-- Organization Structured Data -->
+  <script id="geeko-org-jsonld" type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "Organization",
+      "name": "Geekorium Emporio Mágico",
+      "url": "https://geekorium.shop",
+      "logo": "https://geekorium.shop/favicon.jpg",
+      "image": "https://geekorium.shop/favicon.jpg"
+    }
+  </script>
 
   <!-- Mana Font for MTG Symbols -->
   <link href="https://cdn.jsdelivr.net/npm/mana-font@latest/css/mana.css" rel="stylesheet" type="text/css" />
