@@ -388,7 +388,7 @@ export const CardModal: React.FC<CardModalProps> = ({ isOpen, onClose, cardId, i
 
     const modalNode = (
         <div
-            className="fixed inset-0 w-full max-w-[100vw] z-[300] flex items-center justify-center bg-black/80 backdrop-blur-md p-2.5 sm:p-4 md:p-6 animate-in fade-in duration-200 overflow-hidden"
+            className="fixed inset-0 w-full max-w-[100vw] z-[300] flex items-center justify-center bg-black/60 dark:bg-black/80 backdrop-blur-md p-2.5 sm:p-4 md:p-6 animate-in fade-in duration-200 overflow-hidden"
             onClick={handleBackdropClick}
         >
             {/* Modal Content — 3 Equal-Size Compact Blocks (stacked vertically on mobile) */}
@@ -396,13 +396,13 @@ export const CardModal: React.FC<CardModalProps> = ({ isOpen, onClose, cardId, i
                 data-testid="card-modal"
                 role="dialog"
                 aria-modal="true"
-                className="w-full max-w-[calc(100vw-20px)] sm:max-w-[440px] md:max-w-6xl max-h-[94dvh] md:h-auto md:max-h-[90vh] rounded-[24px] md:rounded-[28px] border border-white/15 shadow-[0_0_100px_rgba(0,0,0,0.85)] flex flex-col overflow-y-auto overflow-x-clip md:overflow-hidden relative bg-[#090c11] custom-scrollbar mx-auto"
+                className="w-full max-w-[calc(100vw-20px)] sm:max-w-[440px] md:max-w-6xl max-h-[94dvh] md:h-auto md:max-h-[90vh] rounded-[24px] md:rounded-[28px] border border-neutral-200 dark:border-white/15 shadow-2xl dark:shadow-[0_0_100px_rgba(0,0,0,0.85)] flex flex-col overflow-y-auto overflow-x-clip md:overflow-hidden relative bg-white dark:bg-[#090c11] text-slate-900 dark:text-white custom-scrollbar mx-auto"
                 onClick={(e: React.MouseEvent) => e.stopPropagation()}
             >
                 {/* Sticky Header for mobile: TCG badge + red-outlined X matching mobile wireframe */}
-                <div className="flex items-center justify-between px-4 py-3 border-b border-white/10 bg-[#090c11]/95 backdrop-blur-md sticky top-0 z-50 md:hidden shrink-0">
+                <div className="flex items-center justify-between px-4 py-3 border-b border-neutral-200 dark:border-white/10 bg-white/95 dark:bg-[#090c11]/95 backdrop-blur-md sticky top-0 z-50 md:hidden shrink-0">
                     <div className="flex items-center gap-2 min-w-0 flex-1 pr-3">
-                        <div className="w-5 h-5 rounded-full bg-indigo-500/20 border border-indigo-400/40 flex items-center justify-center overflow-hidden shrink-0">
+                        <div className="w-5 h-5 rounded-full bg-indigo-50 dark:bg-indigo-500/20 border border-indigo-200 dark:border-indigo-400/40 flex items-center justify-center overflow-hidden shrink-0">
                             <img
                                 src={`/logos/tcg/${mobileGameCode || 'MTG'}.png`}
                                 alt={mobileGameCode || 'TCG'}
@@ -410,13 +410,13 @@ export const CardModal: React.FC<CardModalProps> = ({ isOpen, onClose, cardId, i
                                 onError={(e) => { (e.target as HTMLElement).style.display = 'none'; }}
                             />
                         </div>
-                        <span className="text-[11px] font-black uppercase tracking-wider text-neutral-100 truncate">
+                        <span className="text-[11px] font-black uppercase tracking-wider text-slate-800 dark:text-neutral-100 truncate">
                             {mobileGameName}
                         </span>
                     </div>
                     <button
                         onClick={onClose}
-                        className="flex-shrink-0 w-8 h-8 flex items-center justify-center bg-red-500/10 hover:bg-red-500/20 border border-red-500/60 rounded-lg transition-all text-red-400"
+                        className="flex-shrink-0 w-8 h-8 flex items-center justify-center bg-red-50 hover:bg-red-100 dark:bg-red-500/10 dark:hover:bg-red-500/20 border border-red-300 dark:border-red-500/60 rounded-lg transition-all text-red-600 dark:text-red-400"
                         aria-label="Cerrar"
                     >
                         <X size={16} strokeWidth={2.5} />
