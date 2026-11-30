@@ -2661,3 +2661,12 @@ enderVersionsContent), garantizando experiencia *Above the Fold* en smartphones.
   2. Leer `printing.card_faces` + propagar `v.card_faces` en `api`/`tcg-api`/`api.ts`, filtrar reversos reales con `getTwoSidedFaces`, y no sobrescribir `currentImage` cuando `hasMultipleFaces` está activo.
   3. Centrar `[data-testid="flip-card-button"]` sobre la carta (`top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2`) con opacidad sutil (`opacity-45`) y realce en hover (`group-hover/card:opacity-85 hover:!opacity-100`).
 - **Regla Derivada**: `card_faces` reside en `card_printings` (nunca en `cards`), el botón de volteo debe ir centrado y semitransparente para no obstruir fuerza/resistencia ni cajas de texto, y antes de hacer merge `dev` -> `main` hay que verificar que todas las RPCs nuevas de `dev` existan en PROD para no promover features incompletas.
+
+### 81. Verificación Post-Push Obligatoria con Cloudflare MCP y Lectura Local en Browser (`/verificar-lista`, Nov 2026)
+- **Problema**:
+  1. Tras hacer `git push` de `/verificar-lista` a `dev`, el agente dio por completado el despliegue sin consultar Cloudflare Pages. El primer build (`630063f0`) falló en `tsc -b` porque `frontend/src/utils/api.ts` ya tenía una importación previa de `getTwoSidedFaces` en el working tree cuya definición en `frontend/src/utils/cardLanguage.ts` no había sido incluida en el commit.
+  2. El verificador de listas (`/verificar-lista`) requiere aceptar archivos `.csv`/`.txt` de Moxfield/Arena/ManaBox sin exponer Storage ni superficie de ataque por subida de archivos o SQL injection.
+- **Solución**:
+  1. Instituir como regla permanente en `code_discipline_security.md`, `AGENTS.md`, `prehook.md` y `finalize.md` que **ningún despliegue en `dev` o `main` se da por listo** hasta confirmar `latest_stage.name === 'deploy'` y `latest_stage.status === 'success'` vía el servidor MCP `cloudflare_cloudflare`.
+  2. Para `/verificar-lista`, implementar lectura 100% en memoria del navegador (`FileReader.readAsText()`), validación de extensión (`.txt`/`.csv`) y tamaño (`<= 512 KB`), sanitización XSS/SQL en `decklistParser.ts`, tope de `250` cartas únicas y consulta parametrizada por `text[]` en el RPC `check_decklist_availability` (`20261130000003`).
+- **Regla Derivada**: Siempre verificar el estado real del despliegue en Cloudflare Pages vía MCP antes de avisar al usuario, y en herramientas de lectura de archivos del cliente preferir parsing 100% in-browser (`FileReader`) cuando no se requiera persistencia en servidor.

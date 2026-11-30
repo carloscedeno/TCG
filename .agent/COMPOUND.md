@@ -971,3 +971,23 @@ ole). Se blindó mediante el trigger BEFORE UPDATE 	rg_prevent_role_escalation.
 ### Validación Técnica
 - **Batería completa (`.\run_tests.ps1 -Mode full`)**: Vite Build PASS, Python Unit `34 passed`, Jest `12 suites / 53 passed` (incluye 4/4 en `CardDetailBlocks.test.tsx`), Python Integration `1 passed`, Playwright Smoke `6 passed`.
 - **Verificación en vivo (`https://geekorium.shop`)**: Confirmado en *Sephiroth, Fabled SOLDIER* (`FIN #317`) el volteo ida y vuelta hacia *Sephiroth, One-Winged Angel* (`488×680`), con `3/3` libre, `opacity: 0.45` en reposo y `opacity: 1` en hover.
+
+---
+
+## 📅 Sesión 2026-11-30 (Parte 3) — Verificador de Mazos / Multi-Search (`/verificar-lista` en DEV) y Regla de Verificación Cloudflare MCP
+
+### Qué se resolvió
+1. **Verificador de Listas y Mazos (`/verificar-lista` — solo en DEV esperando feedback antes de pasar a PROD):**
+   - **RPC DEV (`20261130000003_check_decklist_availability_rpc.sql`)**: `check_decklist_availability(p_card_names text[], p_game text)` en Supabase DEV (`bqfkqnnostzaqueujdms`) con tope de `250` cartas, matching case-insensitive + tolerancia a sufijos parentéticos y cara frontal DFC/Split (`Boom` → `Boom // Bust`), devolviendo todas las ediciones, idiomas, acabados y condiciones con `stock > 0`.
+   - **Proxy Moxfield (`supabase/functions/tcg-api/index.ts`)**: Endpoint `/api/moxfield-deck` desplegado en DEV para importar mazos públicos por URL con fallback guiado si Moxfield bloquea el fetch automático.
+   - **Parser 100% en navegador (`frontend/src/utils/decklistParser.ts`)**: Lectura local vía `FileReader.readAsText()` (sin subir archivos al servidor), soporte para formato Moxfield/MTG Arena/ManaBox `.txt` y `.csv` (con comas entrecomilladas), límite `512 KB`, sanitización XSS/SQLi y agregación de copias duplicadas.
+   - **UI y Accesos (`DecklistCheckerPage.tsx`, `Header.tsx`, `MobileMenuDrawer.tsx`, `Home.tsx`, `App.tsx`)**: Página `/verificar-lista` con selector de versiones (set, idioma, foil, condición, precio), carrito individual/masivo, `CardModal` y copia de cartas faltantes.
+2. **Regla Permanente de Verificación Post-Push con Cloudflare MCP:**
+   - Codificada en `.agent/rules/code_discipline_security.md`, `.agent/AGENTS.md`, `.agent/workflows/prehook.md` y `.agent/workflows/finalize.md`: nunca avisar "listo" tras un `git push` sin confirmar primero `latest_stage.name === 'deploy'` y `status === 'success'` en Cloudflare Pages vía `cloudflare_cloudflare` MCP.
+
+### Validación Técnica
+- **TypeScript (`tsc -p frontend/tsconfig.app.json --noEmit`)**: `0` errores.
+- **Vite Build (`vite build frontend`)**: PASS (`DecklistCheckerPage` compilado).
+- **Jest Unit (`decklistParser.test.ts`)**: `5 passed, 5 total`.
+- **Python Unit (`pytest tests/unit/ -q`)**: `34 passed`.
+- **Cloudflare Pages DEV (`1060a2e1`)**: `deploy` → `success` en `https://dev.geekorium.pages.dev/verificar-lista`.
