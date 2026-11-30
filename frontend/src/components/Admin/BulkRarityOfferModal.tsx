@@ -63,13 +63,13 @@ export const BulkRarityOfferModal: React.FC<BulkRarityOfferModalProps> = ({ isOp
 
   if (!isOpen) return null;
 
-  const isFilterValid = (rarity && rarity !== 'ALL') || (cardType && cardType !== 'ALL');
+  const isGlobal = (!rarity || rarity === 'ALL') && (!cardType || cardType === 'ALL');
 
   const getTargetDescription = () => {
     const parts = [];
     if (rarity && rarity !== 'ALL') parts.push(`rareza "${rarity}"`);
     if (cardType && cardType !== 'ALL') parts.push(`tipo "${cardType}"`);
-    if (parts.length === 0) return 'todas las cartas';
+    if (parts.length === 0) return 'TODAS las cartas (todas las rarezas y todos los tipos)';
     return parts.join(' y ');
   };
 
@@ -78,8 +78,11 @@ export const BulkRarityOfferModal: React.FC<BulkRarityOfferModalProps> = ({ isOp
       setError("El porcentaje de descuento debe ser mayor a 0 y menor o igual a 100.");
       return;
     }
-    if (!isFilterValid) {
-      setError("Debe seleccionar al menos una Rareza o un Tipo de Carta específico.");
+    if (isGlobal && !window.confirm(
+      `Vas a aplicar ${discountPercentage}% de descuento GLOBAL a ${getTargetDescription()} de ${selectedGameCode}` +
+      `${includeFoil ? ' (incluye Foil/Etched)' : ' (solo Non-Foil)'}` +
+      `${overwriteExisting ? ', sobreescribiendo ofertas individuales' : ''}. ¿Continuar?`
+    )) {
       return;
     }
 
@@ -114,12 +117,7 @@ export const BulkRarityOfferModal: React.FC<BulkRarityOfferModalProps> = ({ isOp
   };
 
   const handleClear = async () => {
-    if (!isFilterValid) {
-      setError("Debe seleccionar al menos una Rareza o un Tipo de Carta específico para remover descuentos.");
-      return;
-    }
-
-    if (!window.confirm(`¿Estás seguro de que deseas ELIMINAR TODOS los descuentos para las cartas de ${getTargetDescription()} en ${selectedGameCode}?`)) {
+    if (!window.confirm(`¿Estás seguro de que deseas ELIMINAR TODOS los descuentos para ${getTargetDescription()} en ${selectedGameCode}?`)) {
       return;
     }
 
@@ -170,8 +168,13 @@ export const BulkRarityOfferModal: React.FC<BulkRarityOfferModalProps> = ({ isOp
 
           <div className="bg-gray-900/50 p-4 rounded-lg border border-gray-800 mb-6">
             <p className="text-gray-300 text-sm">
-              Aplica un descuento simultáneo a las cartas filtrando por <strong>rareza</strong>, <strong>tipo de carta</strong> o una combinación de ambos.
+              Aplica un descuento simultáneo a las cartas filtrando por <strong>rareza</strong>, <strong>tipo de carta</strong> o una combinación de ambos. Deja ambos en "Todas/Todos" para un <strong>descuento global</strong> (ej. Cyber Monday).
             </p>
+            {isGlobal && (
+              <p className="mt-2 text-xs font-bold text-amber-400" data-testid="global-discount-warning">
+                ⚠ Descuento global: se aplicará a todas las cartas de {selectedGameCode} con stock.
+              </p>
+            )}
           </div>
 
           <div className="space-y-5">
@@ -313,7 +316,7 @@ export const BulkRarityOfferModal: React.FC<BulkRarityOfferModalProps> = ({ isOp
         <div className="p-4 border-t border-gray-800 bg-gray-900/50 flex justify-between items-center gap-3">
           <button
             onClick={handleClear}
-            disabled={isSubmitting || !isFilterValid || loadingOptions}
+            disabled={isSubmitting || loadingOptions}
             className="flex-1 py-2 bg-red-500/10 border border-red-500/50 hover:bg-red-500 hover:text-white text-red-500 rounded-md font-bold transition-colors disabled:opacity-50 disabled:cursor-not-allowed text-sm"
           >
             Quitar Descuentos
@@ -321,7 +324,7 @@ export const BulkRarityOfferModal: React.FC<BulkRarityOfferModalProps> = ({ isOp
           
           <button
             onClick={handleApply}
-            disabled={isSubmitting || discountPercentage <= 0 || !isFilterValid || loadingOptions}
+            disabled={isSubmitting || discountPercentage <= 0 || loadingOptions}
             className="flex-1 flex justify-center items-center py-2 bg-geeko-cyan text-geeko-dark font-black rounded-md hover:bg-white transition-colors disabled:opacity-50 disabled:cursor-not-allowed text-sm"
           >
             {isSubmitting ? (
