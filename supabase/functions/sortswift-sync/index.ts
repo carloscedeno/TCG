@@ -469,6 +469,28 @@ serve(async (req: Request) => {
           }
         }
       }
+      // Also match Scryfall dual-faced cards stored as "<Front Name> // <Back Name>"
+      const missingForPrefix = chunkNames.filter(
+        (cname) => !cardIdByGameAndName.has(`22|${cname.trim().toLowerCase()}`),
+      );
+      for (let j = 0; j < missingForPrefix.length; j += 15) {
+        const sub = missingForPrefix.slice(j, j + 15);
+        const orFilter = sub
+          .map((n) => `card_name.ilike.${n.trim().replace(/,/g, "")} // %`)
+          .join(",");
+        if (!orFilter) continue;
+        const { data: dfcCards } = await supabase
+          .from("cards")
+          .select("card_id, card_name, game_id, mana_cost, created_at")
+          .eq("game_id", 22)
+          .or(orFilter);
+        for (const c of dfcCards || []) {
+          const front = String(c.card_name || "").split(" // ")[0].trim().toLowerCase();
+          if (front && !cardIdByGameAndName.has(`${c.game_id}|${front}`)) {
+            cardIdByGameAndName.set(`${c.game_id}|${front}`, c.card_id);
+          }
+        }
+      }
     }
 
     // 5. Prepare any new sets, cards, and printings needed

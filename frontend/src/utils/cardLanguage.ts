@@ -203,6 +203,22 @@ export function resolveReferenceCardImage(opts: {
 
 export const resolveLocalizedCardImage = resolveReferenceCardImage;
 
+/**
+ * Returns valid two-sided card faces ONLY when at least 2 faces exist AND
+ * the back face (index 1) carries its own artwork URL (excluding split/adventure cards).
+ */
+export function getTwoSidedFaces(cardFaces?: any[] | null): any[] | null {
+  if (!Array.isArray(cardFaces) || cardFaces.length < 2) return null;
+  const backFace = cardFaces[1];
+  const hasBackImage = Boolean(
+    backFace?.image_url ||
+      backFace?.image_uris?.normal ||
+      backFace?.image_uris?.large ||
+      backFace?.image_uris?.png
+  );
+  return hasBackImage ? cardFaces : null;
+}
+
 const LANGUAGE_ORDER = ['EN', 'JP', 'ES', 'KO', 'DE', 'RU', 'PT', 'IT', 'FR', 'CT', 'CS'];
 
 export function sortLanguageCodes(codes: string[]): string[] {

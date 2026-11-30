@@ -409,6 +409,7 @@ async function handleCardsEndpoint(supabase: SupabaseClient, path: string, metho
           is_foil,
           finishes,
           prices,
+          card_faces,
           avg_market_price_usd,
           avg_market_price_foil_usd,
           cards(rarity, card_name),
@@ -482,7 +483,7 @@ async function handleCardsEndpoint(supabase: SupabaseClient, path: string, metho
         },
         legalities: cardData.legalities || {},
         colors: cardData.colors || [],
-        card_faces: cardData.card_faces || null,
+        card_faces: printing.card_faces || null,
         all_versions: (allVersions || []).flatMap((v: any) => {
           const vProd = allVersionProducts?.find((p: any) => p.printing_id === v.printing_id);
           const vStorePrice = vProd?.price || 0;
@@ -508,6 +509,7 @@ async function handleCardsEndpoint(supabase: SupabaseClient, path: string, metho
             valuation_avg: vValAvg,
             image_url: v.image_url || '',
             prices: v.prices || {},
+            card_faces: v.card_faces || null,
             stock: vProd?.stock || 0
           };
 

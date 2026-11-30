@@ -2,7 +2,7 @@ import { render, screen, fireEvent } from '@testing-library/react';
 import '@testing-library/jest-dom';
 import { CardDetailBlocks } from '../components/Card/CardDetailBlocks';
 import { CardImage } from '../components/Card/CardImage';
-import { resolveLocalizedCardImage } from '../utils/cardLanguage';
+import { resolveLocalizedCardImage, getTwoSidedFaces } from '../utils/cardLanguage';
 
 const mockDetails = {
   printing_id: 'p-pc-foil',
@@ -222,5 +222,69 @@ describe('CardDetailBlocks (3-Block Detail View)', () => {
       />
     );
     expect(screen.getByTestId('product-image').className).toContain('opacity-100');
+  });
+
+  it('detects two-sided DFC faces and swaps front/back artwork on flip without showing flip on split cards', () => {
+    expect(
+      getTwoSidedFaces([
+        { name: 'Heaven', mana_cost: '{X}{G}' },
+        { name: 'Earth', mana_cost: '{X}{R}{R}' },
+      ])
+    ).toBeNull();
+
+    const sephirothFaces = [
+      { name: 'Sephiroth, Fabled SOLDIER', image_uris: { normal: 'https://cards.scryfall.io/normal/front/sephiroth.jpg' } },
+      { name: 'Sephiroth, One-Winged Angel', image_uris: { normal: 'https://cards.scryfall.io/normal/back/sephiroth.jpg' } },
+    ];
+    expect(getTwoSidedFaces(sephirothFaces)).toEqual(sephirothFaces);
+
+    const onFlipFace = jest.fn();
+    render(
+      <CardDetailBlocks
+        details={{ name: 'Sephiroth, Fabled SOLDIER', game: 'MTG', card_faces: sephirothFaces, legalities: {}, price: 229.99, total_stock: 1 }}
+        loading={false}
+        error={null}
+        onRetry={jest.fn()}
+        onClose={jest.fn()}
+        activePrintingId="p-fin-317"
+        selectedFinish="foil"
+        selectedLanguage="EN"
+        activeGroup={{
+          base: { printing_id: 'p-fin-317', set_name: 'Final Fantasy', set_code: 'fin', collector_number: '317', price: 229.99, stock: 1, image_url: 'https://sortswift.nyc3.cdn.digitaloceanspaces.com/cards/630959.jpg' },
+          normal: null,
+          foil: { printing_id: 'p-fin-317', set_name: 'Final Fantasy', set_code: 'fin', collector_number: '317', price: 229.99, stock: 1, finish: 'foil', is_foil: true, language: 'EN', image_url: 'https://sortswift.nyc3.cdn.digitaloceanspaces.com/cards/630959.jpg' },
+          variants: [],
+          languages: ['EN'],
+          totalStock: 1,
+        }}
+        activeVersion={{
+          printing_id: 'p-fin-317',
+          set_name: 'Final Fantasy',
+          set_code: 'fin',
+          collector_number: '317',
+          price: 229.99,
+          stock: 1,
+          finish: 'foil',
+          is_foil: true,
+          language: 'EN',
+          image_url: 'https://sortswift.nyc3.cdn.digitaloceanspaces.com/cards/630959.jpg',
+        }}
+        versionGroups={[]}
+        currentImage="https://cards.scryfall.io/normal/back/sephiroth.jpg"
+        hasMultipleFaces={true}
+        onFlipFace={onFlipFace}
+        onSelectVersion={jest.fn()}
+        onSelectLanguage={jest.fn()}
+        onAddToCart={jest.fn()}
+        isAdding={false}
+        addedSuccess={false}
+      />
+    );
+
+    const flipBtn = screen.getByTestId('flip-card-button');
+    expect(flipBtn).toBeInTheDocument();
+    expect(screen.getByTestId('product-image')).toHaveAttribute('src', 'https://cards.scryfall.io/normal/back/sephiroth.jpg');
+    fireEvent.click(flipBtn);
+    expect(onFlipFace).toHaveBeenCalledTimes(1);
   });
 });

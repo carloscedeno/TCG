@@ -1,6 +1,6 @@
 import { supabase } from './supabaseClient';
 import { getCardKingdomUrl } from './urlUtils';
-import { normalizeLanguageCode, resolveLocalizedCardImage } from './cardLanguage';
+import { normalizeLanguageCode, resolveLocalizedCardImage, getTwoSidedFaces } from './cardLanguage';
 
 const API_BASE = import.meta.env.VITE_API_BASE || '';
 
@@ -526,7 +526,8 @@ export const fetchCardDetails = async (printingId: string): Promise<any> => {
                   collector_number: v.collector_number || apiVer?.collector_number,
                   rarity: v.rarity || apiVer?.rarity,
                   image_url: v.image_url || apiVer?.image_url,
-                  prices: v.prices
+                  prices: v.prices,
+                  card_faces: v.card_faces || apiVer?.card_faces || null,
                 };
 
                 const finishes = v.finishes || (v.is_foil ? ['foil'] : ['nonfoil']);
@@ -823,6 +824,9 @@ export const fetchCardDetails = async (printingId: string): Promise<any> => {
           data.is_foil = targetVersion.is_foil;
           data.language = targetVersion.language || 'EN';
           if (targetVersion.image_url) data.image_url = targetVersion.image_url;
+          if (!getTwoSidedFaces(data.card_faces) && getTwoSidedFaces(targetVersion.card_faces)) {
+            data.card_faces = targetVersion.card_faces;
+          }
           if (targetVersion.fallback_image_url) data.fallback_image_url = targetVersion.fallback_image_url;
           if (data.valuation) data.valuation.store_price = targetVersion.price;
         }
