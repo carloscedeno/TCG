@@ -58,7 +58,7 @@ const VersionMiniature: React.FC<{ imageUrl?: string; fallbackImageUrl?: string;
 
     if (!activeSrc || imgFailed) {
         return (
-            <div className="w-9 h-12 rounded-md bg-neutral-900 border border-white/15 flex items-center justify-center text-[10px] font-black uppercase text-neutral-300 shrink-0">
+            <div className="w-9 h-12 rounded-md bg-neutral-100 dark:bg-neutral-900 border border-neutral-200 dark:border-white/15 flex items-center justify-center text-[10px] font-black uppercase text-slate-600 dark:text-neutral-300 shrink-0">
                 {(setCode || '??').toUpperCase()}
             </div>
         );
@@ -77,7 +77,7 @@ const VersionMiniature: React.FC<{ imageUrl?: string; fallbackImageUrl?: string;
                     setImgFailed(true);
                 }
             }}
-            className="w-9 h-12 rounded-md object-cover border border-white/15 bg-neutral-900 shrink-0 shadow-sm"
+            className="w-9 h-12 rounded-md object-cover border border-neutral-200 dark:border-white/15 bg-neutral-100 dark:bg-neutral-900 shrink-0 shadow-sm"
         />
     );
 };
@@ -183,50 +183,50 @@ export const CardDetailBlocks: React.FC<CardDetailBlocksProps> = ({
 
     if (details?.is_accessory) {
         return (
-            <div className="flex flex-col md:flex-row w-full h-full relative">
+            <div className="flex flex-col md:flex-row w-full h-full relative bg-white dark:bg-[#090b10] text-slate-900 dark:text-white">
                 {showDesktopClose && (
                     <button
                         onClick={onClose}
                         aria-label="Cerrar"
-                        className="absolute top-4 right-5 z-50 w-9 h-9 rounded-lg bg-red-500/10 hover:bg-red-500/25 border border-red-500/60 text-red-400 hover:text-red-300 hidden md:flex items-center justify-center transition-all"
+                        className="absolute top-4 right-5 z-50 w-9 h-9 rounded-lg bg-red-50 hover:bg-red-100 dark:bg-red-500/10 dark:hover:bg-red-500/25 border border-red-300 dark:border-red-500/60 text-red-600 dark:text-red-400 dark:hover:text-red-300 hidden md:flex items-center justify-center transition-all"
                     >
                         <X size={16} />
                     </button>
                 )}
 
-                <div className="w-full md:w-[380px] bg-[#0c0e13] flex items-center justify-center p-8 border-b md:border-b-0 md:border-r border-white/10 shrink-0 min-h-[280px]">
+                <div className="w-full md:w-[380px] bg-slate-50 dark:bg-[#0c0e13] flex items-center justify-center p-8 border-b md:border-b-0 md:border-r border-neutral-200 dark:border-white/10 shrink-0 min-h-[280px]">
                     <CardImage
                         src={displayImage}
                         alt={details?.name || 'Accesorio'}
                         size="normal"
                         objectFit="contain"
                         fallbackIconSize={60}
-                        className="max-w-[280px] max-h-[280px] object-contain relative z-10 drop-shadow-[0_20px_50px_rgba(0,0,0,0.85)]"
+                        className="max-w-[280px] max-h-[280px] object-contain relative z-10 drop-shadow-xl dark:drop-shadow-[0_20px_50px_rgba(0,0,0,0.85)]"
                     />
                 </div>
 
-                <div className="flex-1 bg-[#090b10] p-6 md:p-8 flex flex-col justify-between gap-5 overflow-y-auto custom-scrollbar">
+                <div className="flex-1 bg-white dark:bg-[#090b10] p-6 md:p-8 flex flex-col justify-between gap-5 overflow-y-auto custom-scrollbar">
                     <div className="space-y-2">
                         <span className="text-[10px] font-black uppercase tracking-widest text-geeko-cyan">
                             {details.set || 'Accesorio'}
                         </span>
-                        <h2 className="text-2xl md:text-3xl font-black italic tracking-tight text-white leading-tight capitalize">
+                        <h2 className="text-2xl md:text-3xl font-black italic tracking-tight text-slate-900 dark:text-white leading-tight capitalize">
                             {details.name}
                         </h2>
                     </div>
 
                     {details.oracle_text && (
-                        <p className="text-sm text-neutral-300 leading-relaxed bg-white/[0.03] border border-white/10 rounded-xl p-4">
+                        <p className="text-sm text-slate-600 dark:text-neutral-300 leading-relaxed bg-slate-50 dark:bg-white/[0.03] border border-neutral-200 dark:border-white/10 rounded-xl p-4">
                             {details.oracle_text}
                         </p>
                     )}
 
-                    <div className="p-4 rounded-2xl bg-[#072e30] border border-teal-400/25 flex items-center justify-between gap-4 flex-wrap">
+                    <div className="p-4 rounded-2xl bg-teal-50/90 dark:bg-[#072e30] border border-teal-200 dark:border-teal-400/25 flex items-center justify-between gap-4 flex-wrap">
                         <div>
-                            <div className="text-3xl font-black text-white font-mono">
+                            <div className="text-3xl font-black text-slate-900 dark:text-white font-mono">
                                 {effectivePrice > 0 ? `${effectivePrice.toFixed(2)} $` : 'S/P'}
                             </div>
-                            <div className="text-xs font-black text-emerald-400 mt-1">
+                            <div className="text-xs font-black text-emerald-700 dark:text-emerald-400 mt-1">
                                 DISP: {details.total_stock ?? 0}
                             </div>
                         </div>
@@ -239,13 +239,13 @@ export const CardDetailBlocks: React.FC<CardDetailBlocksProps> = ({
                                     value={quantity}
                                     onChange={(e) => handleQtyChange(Number(e.target.value))}
                                     aria-label="Cantidad"
-                                    className="w-16 h-11 rounded-xl bg-white text-black font-black text-center text-base outline-none"
+                                    className="w-16 h-11 rounded-xl bg-white border border-neutral-300 dark:border-transparent text-black font-black text-center text-base outline-none"
                                 />
                                 <button
                                     onClick={() => onAddToCart(quantity)}
                                     disabled={isAdding}
                                     data-testid="add-to-cart-button"
-                                    className="px-5 h-11 rounded-xl bg-geeko-cyan text-black font-black text-xs uppercase tracking-wider flex items-center gap-2 hover:brightness-110 transition-all disabled:opacity-50"
+                                    className="px-5 h-11 rounded-xl bg-geeko-cyan text-white dark:text-black font-black text-xs uppercase tracking-wider flex items-center gap-2 hover:brightness-110 transition-all disabled:opacity-50"
                                 >
                                     {isAdding ? <Loader2 size={16} className="animate-spin" /> : addedSuccess ? '¡Añadido! ✓' : <ShoppingCart size={16} />}
                                     {!isAdding && !addedSuccess && 'Agregar'}
@@ -260,13 +260,13 @@ export const CardDetailBlocks: React.FC<CardDetailBlocksProps> = ({
 
     if (error) {
         return (
-            <div className="flex flex-col items-center justify-center w-full h-full min-h-[360px] text-center p-8 space-y-4">
-                <h3 className="text-xl font-black text-red-500 uppercase tracking-widest">Error al cargar carta</h3>
-                <p className="text-sm text-neutral-400 max-w-xs">{error}</p>
+            <div className="flex flex-col items-center justify-center w-full h-full min-h-[360px] text-center p-8 space-y-4 bg-white dark:bg-[#090c11] text-slate-900 dark:text-white">
+                <h3 className="text-xl font-black text-red-600 dark:text-red-500 uppercase tracking-widest">Error al cargar carta</h3>
+                <p className="text-sm text-slate-600 dark:text-neutral-400 max-w-xs">{error}</p>
                 {onRetry && (
                     <button
                         onClick={onRetry}
-                        className="px-6 py-2 bg-white/10 hover:bg-white/20 rounded-full text-white font-bold text-xs uppercase tracking-widest transition-all"
+                        className="px-6 py-2 bg-neutral-100 hover:bg-neutral-200 dark:bg-white/10 dark:hover:bg-white/20 rounded-full text-slate-900 dark:text-white font-bold text-xs uppercase tracking-widest transition-all"
                     >
                         Reintentar
                     </button>
@@ -289,13 +289,13 @@ export const CardDetailBlocks: React.FC<CardDetailBlocksProps> = ({
     if (!details) return null;
 
     return (
-        <div className="w-full h-auto shrink-0 md:shrink md:h-full grid grid-cols-1 md:grid-cols-3 md:divide-x md:divide-white/5 relative bg-[#090c11]">
+        <div className="w-full h-auto shrink-0 md:shrink md:h-full grid grid-cols-1 md:grid-cols-3 md:divide-x md:divide-neutral-200 dark:md:divide-white/5 relative bg-white dark:bg-[#090c11] text-slate-900 dark:text-white">
             {/* Top-Right Close Button (matching mockup red outline X on desktop) */}
             {showDesktopClose && (
                 <button
                     onClick={onClose}
                     aria-label="Cerrar"
-                    className="absolute top-3.5 right-3.5 z-50 w-8 h-8 rounded-lg bg-black/70 hover:bg-red-500/20 border border-red-500/60 text-red-400 hover:text-red-300 hidden md:flex items-center justify-center transition-all shadow-lg backdrop-blur-md"
+                    className="absolute top-3.5 right-3.5 z-50 w-8 h-8 rounded-lg bg-white/90 hover:bg-red-50 dark:bg-black/70 dark:hover:bg-red-500/20 border border-red-300 dark:border-red-500/60 text-red-600 dark:text-red-400 dark:hover:text-red-300 hidden md:flex items-center justify-center transition-all shadow-lg backdrop-blur-md"
                 >
                     <X size={15} strokeWidth={2.5} />
                 </button>
@@ -304,15 +304,15 @@ export const CardDetailBlocks: React.FC<CardDetailBlocksProps> = ({
             {/* ════════════════════════════════════════════════════════════════
                 BLOQUE 1 (IZQUIERDA DESKTOP / ARRIBA MOBILE): IMAGEN DE LA CARTA
                ════════════════════════════════════════════════════════════════ */}
-            <div className="flex flex-col items-center justify-center px-4 pt-3 pb-2 md:p-5 bg-[#0a0d13] relative min-w-0">
+            <div className="flex flex-col items-center justify-center px-4 pt-3 pb-2 md:p-5 bg-slate-50 dark:bg-[#0a0d13] relative min-w-0">
                 {loading && !displayImage ? (
-                    <div className="w-full max-w-[290px] sm:max-w-[310px] md:max-w-[295px] aspect-[5/7] rounded-2xl bg-white/5 border border-white/10 animate-pulse flex flex-col items-center justify-center gap-2">
+                    <div className="w-full max-w-[290px] sm:max-w-[310px] md:max-w-[295px] aspect-[5/7] rounded-2xl bg-neutral-200/70 dark:bg-white/5 border border-neutral-200 dark:border-white/10 animate-pulse flex flex-col items-center justify-center gap-2">
                         <Loader2 size={28} className="text-geeko-cyan animate-spin" />
                         <span className="text-[10px] font-black text-geeko-cyan uppercase tracking-widest">Cargando...</span>
                     </div>
                 ) : (
                     <div className="relative w-full max-w-[290px] sm:max-w-[310px] md:max-w-[295px] aspect-[5/7] flex items-center justify-center group/card">
-                        <div className={`relative w-full h-full rounded-xl overflow-hidden border transition-all ${isFoilVisual ? 'border-purple-500/60 shadow-[0_0_35px_rgba(168,85,247,0.35)] holo-effect' : 'border-white/15 shadow-[0_20px_55px_rgba(0,0,0,0.9)]'}`}>
+                        <div className={`relative w-full h-full rounded-xl overflow-hidden border transition-all ${isFoilVisual ? 'border-purple-500/60 shadow-[0_0_35px_rgba(168,85,247,0.35)] holo-effect' : 'border-neutral-200 dark:border-white/15 shadow-xl dark:shadow-[0_20px_55px_rgba(0,0,0,0.9)]'}`}>
                             {isFoilVisual && (
                                 <div className="absolute inset-0 z-20 foil-shimmer opacity-30 mix-blend-overlay pointer-events-none" />
                             )}
@@ -374,11 +374,11 @@ export const CardDetailBlocks: React.FC<CardDetailBlocksProps> = ({
             {/* ════════════════════════════════════════════════════════════════
                 BLOQUE 2 (CENTRO DESKTOP / MEDIO MOBILE): INFO, LEGALIDAD Y COMPRA
                ════════════════════════════════════════════════════════════════ */}
-            <div className="flex flex-col justify-center px-4 py-3 md:p-5 bg-[#090c11] gap-3.5 md:overflow-y-auto custom-scrollbar min-w-0">
+            <div className="flex flex-col justify-center px-4 py-3 md:p-5 bg-white dark:bg-[#090c11] gap-3.5 md:overflow-y-auto custom-scrollbar min-w-0">
                 <div className="space-y-2">
                     {/* TCG Header (hidden on mobile when parent modal provides a sticky mobile TCG header) */}
                     <div className={`${hasMobileHeader ? 'hidden md:flex' : 'flex'} items-center gap-2`}>
-                        <div className="w-4 h-4 rounded-full bg-indigo-500/20 border border-indigo-400/40 flex items-center justify-center overflow-hidden shrink-0">
+                        <div className="w-4 h-4 rounded-full bg-indigo-50 dark:bg-indigo-500/20 border border-indigo-200 dark:border-indigo-400/40 flex items-center justify-center overflow-hidden shrink-0">
                             <img
                                 src={`/logos/tcg/${normalizedGame || 'MTG'}.png`}
                                 alt={normalizedGame || 'TCG'}
@@ -386,21 +386,21 @@ export const CardDetailBlocks: React.FC<CardDetailBlocksProps> = ({
                                 onError={(e) => { (e.target as HTMLElement).style.display = 'none'; }}
                             />
                         </div>
-                        <span className="text-[11px] font-black uppercase tracking-wider text-neutral-200">
+                        <span className="text-[11px] font-black uppercase tracking-wider text-slate-700 dark:text-neutral-200">
                             {tcgConfig?.gameName || normalizedGame || 'MAGIC: THE GATHERING'}
                         </span>
                     </div>
 
                     {/* Card Name */}
-                    <h2 className="text-2xl sm:text-3xl font-black italic tracking-tight text-white leading-tight break-words">
+                    <h2 className="text-2xl sm:text-3xl font-black italic tracking-tight text-slate-900 dark:text-white leading-tight break-words">
                         {details.name?.replace(/\(preventa\)/gi, '').trim()}
                     </h2>
 
                     {/* Edition Name + Collector Number Code */}
-                    <div className="flex flex-wrap items-center gap-2 text-[11px] font-semibold uppercase tracking-wide text-neutral-300 leading-snug">
+                    <div className="flex flex-wrap items-center gap-2 text-[11px] font-semibold uppercase tracking-wide text-slate-600 dark:text-neutral-300 leading-snug">
                         {activeEditionName && <span>{activeEditionName}</span>}
                         {(activeSetCode || activeCollectorNum) && (
-                            <span className="px-2 py-0.5 rounded bg-white/10 border border-white/15 text-geeko-cyan font-mono font-bold text-[10px] whitespace-nowrap">
+                            <span className="px-2 py-0.5 rounded bg-slate-100 dark:bg-white/10 border border-slate-200 dark:border-white/15 text-geeko-cyan font-mono font-bold text-[10px] whitespace-nowrap">
                                 {activeSetCode ? `${activeSetCode} ` : ''}{activeCollectorNum ? `#${activeCollectorNum}` : ''}
                             </span>
                         )}
@@ -416,7 +416,7 @@ export const CardDetailBlocks: React.FC<CardDetailBlocksProps> = ({
                     {/* Legality Formats */}
                     {legalityItems.length > 0 && (
                         <div className="pt-2 space-y-2">
-                            <div className="text-[10px] font-black uppercase tracking-widest text-white">
+                            <div className="text-[10px] font-black uppercase tracking-widest text-slate-800 dark:text-white">
                                 Legalidad de Formato
                             </div>
                             <div className="grid grid-cols-3 gap-2">
@@ -430,8 +430,8 @@ export const CardDetailBlocks: React.FC<CardDetailBlocksProps> = ({
                                             data-legal={isLegal ? 'true' : 'false'}
                                             className={`px-2 py-1.5 rounded-lg border text-center text-[10px] font-bold uppercase tracking-wider transition-colors truncate ${
                                                 isLegal
-                                                    ? 'border-emerald-500/80 text-emerald-400 bg-emerald-500/10 shadow-[0_0_10px_rgba(16,185,129,0.12)]'
-                                                    : 'border-white/15 text-neutral-500 bg-transparent opacity-60'
+                                                    ? 'border-emerald-500/60 dark:border-emerald-500/80 text-emerald-700 dark:text-emerald-400 bg-emerald-50 dark:bg-emerald-500/10 dark:shadow-[0_0_10px_rgba(16,185,129,0.12)]'
+                                                    : 'border-neutral-200 dark:border-white/15 text-neutral-400 dark:text-neutral-500 bg-neutral-50 dark:bg-transparent opacity-75 dark:opacity-60'
                                             }`}
                                             title={`${fmt.label}: ${isLegal ? 'Legal' : 'No legal'}`}
                                         >
@@ -445,9 +445,9 @@ export const CardDetailBlocks: React.FC<CardDetailBlocksProps> = ({
                 </div>
 
                 {/* Purchase Card Box (Folder-style finish tabs + Language selector + Stock + Price + Quantity/Add) */}
-                <div className="flex flex-col shadow-lg">
+                <div className="flex flex-col shadow-md dark:shadow-lg">
                     {(activeGroup?.normal || activeGroup?.foil || activeGroup?.etched) && (
-                        <div className="inline-flex items-end bg-[#041b1d] rounded-t-2xl border border-b-0 border-teal-400/20 w-fit overflow-hidden">
+                        <div className="inline-flex items-end bg-teal-100/80 dark:bg-[#041b1d] rounded-t-2xl border border-b-0 border-teal-200 dark:border-teal-400/20 w-fit overflow-hidden">
                             {activeGroup?.normal && (
                                 <button
                                     type="button"
@@ -455,15 +455,15 @@ export const CardDetailBlocks: React.FC<CardDetailBlocksProps> = ({
                                     onClick={() => onSelectVersion(activeGroup.normal.printing_id, 'nonfoil')}
                                     className={`px-3.5 py-2 transition-all flex items-center justify-center ${
                                         selectedFinish === 'nonfoil'
-                                            ? 'bg-[#072e30] rounded-tr-xl'
-                                            : 'bg-[#041b1d] hover:bg-[#062628]'
+                                            ? 'bg-teal-50 dark:bg-[#072e30] rounded-tr-xl'
+                                            : 'bg-teal-100/80 hover:bg-teal-100 dark:bg-[#041b1d] dark:hover:bg-[#062628]'
                                     }`}
                                 >
                                     <span
                                         className={`px-2.5 py-0.5 rounded-md text-[10px] font-black uppercase tracking-wider ${
                                             selectedFinish === 'nonfoil'
-                                                ? 'bg-white text-black shadow-sm'
-                                                : 'bg-white/10 text-neutral-300'
+                                                ? 'bg-slate-900 text-white dark:bg-white dark:text-black shadow-sm'
+                                                : 'bg-white/80 text-slate-700 dark:bg-white/10 dark:text-neutral-300'
                                         }`}
                                     >
                                         NORMAL
@@ -477,15 +477,15 @@ export const CardDetailBlocks: React.FC<CardDetailBlocksProps> = ({
                                     onClick={() => onSelectVersion(activeGroup.foil.printing_id, 'foil')}
                                     className={`px-3.5 py-2 transition-all flex items-center justify-center ${
                                         selectedFinish === 'foil'
-                                            ? 'bg-[#072e30] rounded-tl-xl rounded-tr-xl'
-                                            : 'bg-[#041b1d] hover:bg-[#062628]'
+                                            ? 'bg-teal-50 dark:bg-[#072e30] rounded-tl-xl rounded-tr-xl'
+                                            : 'bg-teal-100/80 hover:bg-teal-100 dark:bg-[#041b1d] dark:hover:bg-[#062628]'
                                     }`}
                                 >
                                     <span
                                         className={`px-2.5 py-0.5 rounded-md text-[10px] font-black uppercase tracking-wider ${
                                             selectedFinish === 'foil'
                                                 ? 'bg-gradient-to-r from-indigo-600 via-purple-600 to-fuchsia-600 text-white shadow-sm'
-                                                : 'bg-purple-500/20 text-purple-200'
+                                                : 'bg-purple-100 text-purple-800 dark:bg-purple-500/20 dark:text-purple-200'
                                         }`}
                                     >
                                         FOIL
@@ -499,15 +499,15 @@ export const CardDetailBlocks: React.FC<CardDetailBlocksProps> = ({
                                     onClick={() => onSelectVersion(activeGroup.etched.printing_id, 'etched')}
                                     className={`px-3.5 py-2 transition-all flex items-center justify-center ${
                                         selectedFinish === 'etched'
-                                            ? 'bg-[#072e30] rounded-tl-xl rounded-tr-xl'
-                                            : 'bg-[#041b1d] hover:bg-[#062628]'
+                                            ? 'bg-teal-50 dark:bg-[#072e30] rounded-tl-xl rounded-tr-xl'
+                                            : 'bg-teal-100/80 hover:bg-teal-100 dark:bg-[#041b1d] dark:hover:bg-[#062628]'
                                     }`}
                                 >
                                     <span
                                         className={`px-2.5 py-0.5 rounded-md text-[10px] font-black uppercase tracking-wider ${
                                             selectedFinish === 'etched'
                                                 ? 'bg-amber-500 text-black shadow-sm'
-                                                : 'bg-amber-500/20 text-amber-200'
+                                                : 'bg-amber-100 text-amber-800 dark:bg-amber-500/20 dark:text-amber-200'
                                         }`}
                                     >
                                         ETCHED
@@ -518,7 +518,7 @@ export const CardDetailBlocks: React.FC<CardDetailBlocksProps> = ({
                     )}
 
                     <div
-                        className={`bg-[#072e30] border border-teal-400/20 p-3.5 md:p-4 flex items-center justify-between gap-3 ${
+                        className={`bg-teal-50 dark:bg-[#072e30] border border-teal-200 dark:border-teal-400/20 p-3.5 md:p-4 flex items-center justify-between gap-3 ${
                             activeGroup?.normal || activeGroup?.foil || activeGroup?.etched
                                 ? 'rounded-b-2xl rounded-tr-2xl'
                                 : 'rounded-2xl'
@@ -543,8 +543,8 @@ export const CardDetailBlocks: React.FC<CardDetailBlocksProps> = ({
                                             onClick={() => onSelectLanguage?.(langCode)}
                                             className={`px-2.5 py-1 rounded-md border text-center text-[10px] font-black uppercase tracking-wider transition-all ${
                                                 isSelectedLang
-                                                    ? 'bg-emerald-500 border-emerald-400 text-black shadow-[0_0_12px_rgba(16,185,129,0.35)]'
-                                                    : 'bg-transparent border-emerald-500/75 text-emerald-400 hover:bg-emerald-500/15'
+                                                    ? 'bg-emerald-600 dark:bg-emerald-500 border-emerald-600 dark:border-emerald-400 text-white dark:text-black shadow-[0_0_12px_rgba(16,185,129,0.28)]'
+                                                    : 'bg-white/80 dark:bg-transparent border-emerald-500/60 dark:border-emerald-500/75 text-emerald-700 dark:text-emerald-400 hover:bg-emerald-100/80 dark:hover:bg-emerald-500/15'
                                             }`}
                                         >
                                             {badge}
@@ -557,7 +557,7 @@ export const CardDetailBlocks: React.FC<CardDetailBlocksProps> = ({
                             <span
                                 data-testid="version-stock-label"
                                 className={`text-sm font-black uppercase tracking-wider leading-none pt-0.5 ${
-                                    currentStock > 0 ? 'text-emerald-400' : 'text-orange-400'
+                                    currentStock > 0 ? 'text-emerald-700 dark:text-emerald-400' : 'text-orange-600 dark:text-orange-400'
                                 }`}
                             >
                                 {currentStock > 0 ? `DISP: ${currentStock}` : 'Por Encargo'}
@@ -565,12 +565,12 @@ export const CardDetailBlocks: React.FC<CardDetailBlocksProps> = ({
 
                             {/* Price (+ Discount) */}
                             <div className="flex flex-col gap-1 min-w-0">
-                                <div className="text-3xl sm:text-4xl font-black text-white font-mono tracking-tight leading-none">
+                                <div className="text-3xl sm:text-4xl font-black text-slate-900 dark:text-white font-mono tracking-tight leading-none">
                                     {effectivePrice > 0 ? `${effectivePrice.toFixed(2)} $` : 'S/P'}
                                 </div>
                                 {discountPct > 0 && (
                                     <div className="flex items-center gap-2 flex-wrap pt-0.5">
-                                        <span className="text-xs font-bold text-neutral-300 line-through">
+                                        <span className="text-xs font-bold text-slate-500 dark:text-neutral-300 line-through">
                                             {originalPrice.toFixed(2)}$
                                         </span>
                                         <span className="px-2 py-0.5 rounded bg-red-600 text-white text-[10px] font-black uppercase">
@@ -586,7 +586,7 @@ export const CardDetailBlocks: React.FC<CardDetailBlocksProps> = ({
                             <div className="flex flex-col items-end gap-2.5 shrink-0">
                                 <div
                                     data-testid="quantity-control"
-                                    className="w-28 h-10 flex items-center bg-white rounded-xl overflow-hidden shadow-sm shrink-0"
+                                    className="w-28 h-10 flex items-center bg-white border border-neutral-300 dark:border-transparent rounded-xl overflow-hidden shadow-sm shrink-0"
                                 >
                                     <button
                                         type="button"
@@ -624,8 +624,8 @@ export const CardDetailBlocks: React.FC<CardDetailBlocksProps> = ({
                                     data-testid="add-to-cart-button"
                                     className={`w-28 h-10 rounded-xl font-black text-xs uppercase tracking-wider flex items-center justify-center gap-1.5 transition-all active:scale-95 disabled:opacity-50 shadow-lg shrink-0 ${
                                         addedSuccess
-                                            ? 'bg-emerald-400 text-black'
-                                            : 'bg-geeko-cyan text-black hover:brightness-110'
+                                            ? 'bg-emerald-500 dark:bg-emerald-400 text-white dark:text-black'
+                                            : 'bg-geeko-cyan text-white dark:text-black hover:brightness-110'
                                     }`}
                                 >
                                     {isAdding ? (
@@ -648,21 +648,21 @@ export const CardDetailBlocks: React.FC<CardDetailBlocksProps> = ({
             {/* ════════════════════════════════════════════════════════════════
                 BLOQUE 3 (DERECHA DESKTOP / ABAJO MOBILE): EDICIONES DISPONIBLES
                ════════════════════════════════════════════════════════════════ */}
-            <div className="flex flex-col bg-[#080b10] px-4 pt-3 pb-5 md:p-5 md:pr-4 border-t border-white/10 md:border-t-0 md:min-h-0 md:max-h-[470px] md:overflow-hidden min-w-0">
-                <div className="pb-2.5 border-b border-white/10 md:pr-10 shrink-0">
+            <div className="flex flex-col bg-slate-50 dark:bg-[#080b10] px-4 pt-3 pb-5 md:p-5 md:pr-4 border-t border-neutral-200 dark:border-white/10 md:border-t-0 md:min-h-0 md:max-h-[470px] md:overflow-hidden min-w-0">
+                <div className="pb-2.5 border-b border-neutral-200 dark:border-white/10 md:pr-10 shrink-0">
                     <div className="flex items-center justify-between gap-2">
-                        <h3 className="text-[10px] sm:text-[11px] font-black uppercase tracking-wide text-white leading-tight">
+                        <h3 className="text-[10px] sm:text-[11px] font-black uppercase tracking-wide text-slate-900 dark:text-white leading-tight">
                             Ediciones disponibles en Geekorium
                         </h3>
                         <span
                             data-testid="versions-count-label"
-                            className="text-[10px] font-bold text-neutral-400 uppercase whitespace-nowrap shrink-0"
+                            className="text-[10px] font-bold text-slate-500 dark:text-neutral-400 uppercase whitespace-nowrap shrink-0"
                         >
                             {versionGroups.length} {versionGroups.length === 1 ? 'Versión' : 'Versiones'}
                         </span>
                     </div>
                     <div className="mt-1">
-                        <span className="text-xs font-black uppercase text-emerald-400 tracking-wide">
+                        <span className="text-xs font-black uppercase text-emerald-700 dark:text-emerald-400 tracking-wide">
                             TOTAL DISP: {details.total_stock ?? 0}
                         </span>
                     </div>
@@ -674,11 +674,11 @@ export const CardDetailBlocks: React.FC<CardDetailBlocksProps> = ({
                 >
                     {loading || !isDetailsLoaded ? (
                         [...Array(3)].map((_, i) => (
-                            <div key={i} className="flex items-center gap-3 p-3 rounded-xl border border-white/5 bg-white/[0.02] animate-pulse">
-                                <div className="w-9 h-12 rounded bg-white/10 shrink-0" />
+                            <div key={i} className="flex items-center gap-3 p-3 rounded-xl border border-neutral-200 dark:border-white/5 bg-white dark:bg-white/[0.02] animate-pulse">
+                                <div className="w-9 h-12 rounded bg-neutral-200 dark:bg-white/10 shrink-0" />
                                 <div className="flex-1 space-y-2">
-                                    <div className="h-3 w-3/4 bg-white/10 rounded" />
-                                    <div className="h-2.5 w-1/2 bg-white/5 rounded" />
+                                    <div className="h-3 w-3/4 bg-neutral-200 dark:bg-white/10 rounded" />
+                                    <div className="h-2.5 w-1/2 bg-neutral-100 dark:bg-white/5 rounded" />
                                 </div>
                             </div>
                         ))
@@ -730,8 +730,8 @@ export const CardDetailBlocks: React.FC<CardDetailBlocksProps> = ({
                                     }}
                                     className={`flex items-center justify-between gap-2.5 p-2.5 rounded-xl border transition-all cursor-pointer ${
                                         isGroupActive
-                                            ? 'border-emerald-400 bg-emerald-500/10 shadow-[0_0_15px_rgba(16,185,129,0.12)]'
-                                            : 'border-white/10 bg-[#0d141d] hover:border-white/25 hover:bg-[#121c29]'
+                                            ? 'border-emerald-500 dark:border-emerald-400 bg-emerald-50 dark:bg-emerald-500/10 shadow-[0_0_15px_rgba(16,185,129,0.12)]'
+                                            : 'border-neutral-200 dark:border-white/10 bg-white dark:bg-[#0d141d] hover:border-neutral-300 dark:hover:border-white/25 hover:bg-neutral-50 dark:hover:bg-[#121c29]'
                                     }`}
                                 >
                                     {/* Left: Super miniatura + Edition Metadata */}
@@ -744,17 +744,17 @@ export const CardDetailBlocks: React.FC<CardDetailBlocksProps> = ({
                                         />
 
                                         <div className="flex-1 min-w-0 space-y-1">
-                                            <div className={`text-xs font-bold leading-tight truncate ${isGroupActive ? 'text-white' : 'text-neutral-200'}`}>
+                                            <div className={`text-xs font-bold leading-tight truncate ${isGroupActive ? 'text-slate-900 dark:text-white' : 'text-slate-700 dark:text-neutral-200'}`}>
                                                 {group.base?.set_name || setCode}
                                             </div>
                                             <div className="flex items-center gap-1.5 flex-wrap text-[10px] font-bold">
                                                 {setCode && (
-                                                    <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded bg-black/60 border border-white/10 text-neutral-300">
+                                                    <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded bg-neutral-100 dark:bg-black/60 border border-neutral-200 dark:border-white/10 text-slate-700 dark:text-neutral-300">
                                                         {normalizedGame === 'MTG' && setCodeLower && (
                                                             <img
                                                                 src={`https://svgs.scryfall.io/sets/${setCodeLower}.svg`}
                                                                 alt=""
-                                                                className="w-2.5 h-2.5 invert opacity-80"
+                                                                className="w-2.5 h-2.5 dark:invert opacity-80"
                                                                 onError={(e) => { (e.target as HTMLElement).style.display = 'none'; }}
                                                             />
                                                         )}
@@ -762,11 +762,11 @@ export const CardDetailBlocks: React.FC<CardDetailBlocksProps> = ({
                                                     </span>
                                                 )}
                                                 {group.base?.collector_number && (
-                                                    <span className="text-neutral-400 font-mono">
+                                                    <span className="text-slate-500 dark:text-neutral-400 font-mono">
                                                         #{group.base.collector_number}
                                                     </span>
                                                 )}
-                                                <span className="text-emerald-400 font-black">
+                                                <span className="text-emerald-700 dark:text-emerald-400 font-black">
                                                     DISP: {group.totalStock}
                                                 </span>
                                             </div>
@@ -784,14 +784,14 @@ export const CardDetailBlocks: React.FC<CardDetailBlocksProps> = ({
                                                 }}
                                                 className={`flex flex-col items-end px-2 py-0.5 rounded-lg transition-colors ${
                                                     isGroupActive && selectedFinish === 'nonfoil'
-                                                        ? 'bg-white/15 ring-1 ring-white/40'
-                                                        : 'hover:bg-white/10'
+                                                        ? 'bg-slate-200/80 dark:bg-white/15 ring-1 ring-slate-400/70 dark:ring-white/40'
+                                                        : 'hover:bg-neutral-100 dark:hover:bg-white/10'
                                                 }`}
                                             >
-                                                <span className="text-[9px] font-black uppercase tracking-wider text-neutral-300">
+                                                <span className="text-[9px] font-black uppercase tracking-wider text-slate-600 dark:text-neutral-300">
                                                     NORMAL {group.foil ? `(${group.normal.stock || 0})` : ''}
                                                 </span>
-                                                <span className="text-xs font-black font-mono text-white leading-tight">
+                                                <span className="text-xs font-black font-mono text-slate-900 dark:text-white leading-tight">
                                                     {Number(group.normal.price || 0).toFixed(2)} $
                                                 </span>
                                             </button>
@@ -805,14 +805,14 @@ export const CardDetailBlocks: React.FC<CardDetailBlocksProps> = ({
                                                 }}
                                                 className={`flex flex-col items-end px-2 py-0.5 rounded-lg transition-colors ${
                                                     isGroupActive && selectedFinish === 'foil'
-                                                        ? 'bg-purple-500/25 ring-1 ring-purple-400/60'
-                                                        : 'hover:bg-purple-500/15'
+                                                        ? 'bg-purple-100 dark:bg-purple-500/25 ring-1 ring-purple-400/70 dark:ring-purple-400/60'
+                                                        : 'hover:bg-purple-50 dark:hover:bg-purple-500/15'
                                                 }`}
                                             >
-                                                <span className="text-[9px] font-black uppercase tracking-wider text-purple-300">
+                                                <span className="text-[9px] font-black uppercase tracking-wider text-purple-700 dark:text-purple-300">
                                                     FOIL {group.normal ? `(${group.foil.stock || 0})` : ''}
                                                 </span>
-                                                <span className="text-xs font-black font-mono text-white leading-tight">
+                                                <span className="text-xs font-black font-mono text-slate-900 dark:text-white leading-tight">
                                                     {Number(group.foil.price || 0).toFixed(2)} $
                                                 </span>
                                             </button>
@@ -826,14 +826,14 @@ export const CardDetailBlocks: React.FC<CardDetailBlocksProps> = ({
                                                 }}
                                                 className={`flex flex-col items-end px-2 py-0.5 rounded-lg transition-colors ${
                                                     isGroupActive && selectedFinish === 'etched'
-                                                        ? 'bg-amber-500/20 ring-1 ring-amber-400/60'
-                                                        : 'hover:bg-amber-500/10'
+                                                        ? 'bg-amber-100 dark:bg-amber-500/20 ring-1 ring-amber-400/70 dark:ring-amber-400/60'
+                                                        : 'hover:bg-amber-50 dark:hover:bg-amber-500/10'
                                                 }`}
                                             >
-                                                <span className="text-[9px] font-black uppercase tracking-wider text-amber-300">
+                                                <span className="text-[9px] font-black uppercase tracking-wider text-amber-700 dark:text-amber-300">
                                                     ETCHED
                                                 </span>
-                                                <span className="text-xs font-black font-mono text-white leading-tight">
+                                                <span className="text-xs font-black font-mono text-slate-900 dark:text-white leading-tight">
                                                     {Number(group.etched.price || 0).toFixed(2)} $
                                                 </span>
                                             </button>
@@ -843,7 +843,7 @@ export const CardDetailBlocks: React.FC<CardDetailBlocksProps> = ({
                             );
                         })
                     ) : (
-                        <div className="p-6 text-center text-xs text-neutral-400 font-bold">
+                        <div className="p-6 text-center text-xs text-slate-500 dark:text-neutral-400 font-bold">
                             Sin ediciones disponibles en stock
                         </div>
                     )}

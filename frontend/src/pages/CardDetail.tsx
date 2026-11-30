@@ -310,7 +310,7 @@ export const CardDetail: React.FC = () => {
                         </div>
                     </div>
                 ) : details ? (
-                    <div data-testid="card-modal" className="w-full max-w-[calc(100vw-20px)] sm:max-w-[460px] md:max-w-6xl mx-auto rounded-[24px] md:rounded-[28px] border border-white/15 shadow-[0_0_100px_rgba(0,0,0,0.45)] overflow-hidden h-auto relative bg-[#090c11]">
+                    <div data-testid="card-modal" className="w-full max-w-[calc(100vw-20px)] sm:max-w-[460px] md:max-w-6xl mx-auto rounded-[24px] md:rounded-[28px] border border-neutral-200 dark:border-white/15 shadow-2xl dark:shadow-[0_0_100px_rgba(0,0,0,0.45)] overflow-hidden h-auto relative bg-white dark:bg-[#090c11] text-slate-900 dark:text-white">
                         <CardDetailBlocks
                             details={details}
                             loading={loading}
