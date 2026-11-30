@@ -2,7 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { X } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../../context/AuthContext';
-import { User, LogIn, LogOut } from 'lucide-react';
+import { User, LogIn, LogOut, ListChecks } from 'lucide-react';
 
 interface MobileMenuDrawerProps {
     isOpen: boolean;
@@ -104,6 +104,28 @@ export const MobileMenuDrawer: React.FC<MobileMenuDrawerProps> = ({ isOpen, onCl
                                     <LogIn size={16} /> Iniciar Sesión / Registro
                                 </button>
                             )}
+                        </div>
+
+                        {/* Decklist Checker Quick Action */}
+                        <div>
+                            <button
+                                onClick={() => { navigate('/verificar-lista'); onClose(); }}
+                                className="w-full flex items-center justify-between gap-3 p-4 rounded-2xl bg-geeko-cyan/10 border border-geeko-cyan/30 text-left hover:bg-geeko-cyan/20 active:scale-[0.99] transition-all"
+                            >
+                                <div className="flex items-center gap-3">
+                                    <div className="w-10 h-10 rounded-xl bg-geeko-cyan/20 flex items-center justify-center text-geeko-cyan">
+                                        <ListChecks size={20} />
+                                    </div>
+                                    <div>
+                                        <span className="block font-black text-xs uppercase tracking-wider text-white">
+                                            Verificar Lista / Mazo
+                                        </span>
+                                        <span className="block text-[10px] text-geeko-cyan font-bold">
+                                            Formato Moxfield, Arena o CSV
+                                        </span>
+                                    </div>
+                                </div>
+                            </button>
                         </div>
 
                         {/* TCG Sections */}

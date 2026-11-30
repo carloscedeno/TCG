@@ -1,6 +1,6 @@
 import { supabase } from './supabaseClient';
 import { getCardKingdomUrl } from './urlUtils';
-import { normalizeLanguageCode, resolveLocalizedCardImage } from './cardLanguage';
+import { normalizeLanguageCode, resolveLocalizedCardImage, getTwoSidedFaces } from './cardLanguage';
 
 const API_BASE = import.meta.env.VITE_API_BASE || '';
 
@@ -526,7 +526,8 @@ export const fetchCardDetails = async (printingId: string): Promise<any> => {
                   collector_number: v.collector_number || apiVer?.collector_number,
                   rarity: v.rarity || apiVer?.rarity,
                   image_url: v.image_url || apiVer?.image_url,
-                  prices: v.prices
+                  prices: v.prices,
+                  card_faces: v.card_faces || apiVer?.card_faces || null,
                 };
 
                 const finishes = v.finishes || (v.is_foil ? ['foil'] : ['nonfoil']);
@@ -823,6 +824,9 @@ export const fetchCardDetails = async (printingId: string): Promise<any> => {
           data.is_foil = targetVersion.is_foil;
           data.language = targetVersion.language || 'EN';
           if (targetVersion.image_url) data.image_url = targetVersion.image_url;
+          if (!getTwoSidedFaces(data.card_faces) && getTwoSidedFaces(targetVersion.card_faces)) {
+            data.card_faces = targetVersion.card_faces;
+          }
           if (targetVersion.fallback_image_url) data.fallback_image_url = targetVersion.fallback_image_url;
           if (data.valuation) data.valuation.store_price = targetVersion.price;
         }
@@ -2282,3 +2286,71 @@ export const uploadUserAvatar = async (file: File, userId: string) => {
 
   return data.publicUrl;
 };
+
+// --- DECKLIST / MOXFIELD MULTI-SEARCH CHECKER ---
+
+export interface DecklistVariantMatch {
+  requested_name: string;
+  product_id: string;
+  printing_id: string;
+  card_name: string;
+  game: string;
+  set_code: string;
+  set_name: string;
+  collector_number: string | null;
+  rarity: string | null;
+  finish: string;
+  condition: string;
+  language: string;
+  stock: number;
+  price: number;
+  original_price: number;
+  discount_percentage: number;
+  image_url: string;
+}
+
+export const checkDecklistAvailability = async (
+  cardNames: string[],
+  game?: string | null
+): Promise<DecklistVariantMatch[]> => {
+  if (!cardNames || cardNames.length === 0) return [];
+
+  const { data, error } = await supabase.rpc('check_decklist_availability', {
+    p_card_names: cardNames,
+    p_game: game && game !== 'ALL' ? game : null,
+  });
+
+  if (error) {
+    console.error('checkDecklistAvailability failed:', error);
+    throw error;
+  }
+
+  return (data || []) as DecklistVariantMatch[];
+};
+
+export interface MoxfieldDeckResponse {
+  success?: boolean;
+  deck_id?: string;
+  deck_name?: string;
+  format?: string;
+  cards?: Array<{ quantity: number; name: string; board: string }>;
+  error?: string;
+  message?: string;
+}
+
+export const fetchMoxfieldDeckFromUrl = async (urlOrId: string): Promise<MoxfieldDeckResponse> => {
+  const cleaned = urlOrId.trim();
+  const baseUrl = getApiUrl('/moxfield-deck') || `${import.meta.env.VITE_SUPABASE_URL}/functions/v1/tcg-api/api/moxfield-deck`;
+  const endpoint = `${baseUrl}?id=${encodeURIComponent(cleaned)}`;
+
+  const resp = await fetch(endpoint, {
+    headers: {
+      apikey: import.meta.env.VITE_SUPABASE_ANON_KEY || '',
+      Authorization: `Bearer ${import.meta.env.VITE_SUPABASE_ANON_KEY || ''}`,
+    },
+  });
+
+  const payload = await resp.json().catch(() => ({}));
+  return payload as MoxfieldDeckResponse;
+};
+

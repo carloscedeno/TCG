@@ -8,7 +8,7 @@ import { searchIntentTracker } from '../utils/searchAnalytics';
 import { FiltersPanel } from '../components/Filters/FiltersPanel';
 import type { Filters } from '../components/Filters/FiltersPanel';
 import { useAuth } from '../context/AuthContext';
-import { X, Sparkles, Search, Zap } from 'lucide-react';
+import { X, Sparkles, Search, Zap, ListChecks } from 'lucide-react';
 
 import { useSearchParams, useNavigate } from 'react-router-dom';
 import { CartDrawer } from '../components/Navigation/CartDrawer';
@@ -719,6 +719,15 @@ const Home: React.FC = () => {
                 >
                   <Zap size={12} className={filters.only_discount ? 'text-white dark:text-black' : 'text-emerald-400'} />
                   % Oferta
+                </button>
+
+                <button
+                  onClick={() => navigate('/verificar-lista')}
+                  className="px-2.5 sm:px-4 py-1.5 rounded-full text-[10px] font-black uppercase transition-all flex items-center gap-1.5 whitespace-nowrap bg-geeko-cyan/10 text-geeko-cyan border border-geeko-cyan/30 hover:bg-geeko-cyan hover:text-black shadow-sm"
+                  title="Verificar lista de cartas o mazo (Moxfield / CSV)"
+                >
+                  <ListChecks size={12} />
+                  Verificar Lista
                 </button>
               </div>
 

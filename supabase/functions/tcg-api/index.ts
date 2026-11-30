@@ -153,6 +153,9 @@ serve(async (req: Request) => {
     else if (path.startsWith('/api/notifications/checkout')) {
       response = await handleNotificationsEndpoint(supabase, path, method, params)
     }
+    else if (path.startsWith('/api/moxfield-deck')) {
+      response = await handleMoxfieldDeckEndpoint(params)
+    }
     else if (path.startsWith('/api/admin')) {
       response = await handleAdminEndpoint(supabase, path, method, params, authToken)
     }
@@ -409,6 +412,7 @@ async function handleCardsEndpoint(supabase: SupabaseClient, path: string, metho
           is_foil,
           finishes,
           prices,
+          card_faces,
           avg_market_price_usd,
           avg_market_price_foil_usd,
           cards(rarity, card_name),
@@ -482,7 +486,7 @@ async function handleCardsEndpoint(supabase: SupabaseClient, path: string, metho
         },
         legalities: cardData.legalities || {},
         colors: cardData.colors || [],
-        card_faces: cardData.card_faces || null,
+        card_faces: printing.card_faces || null,
         all_versions: (allVersions || []).flatMap((v: any) => {
           const vProd = allVersionProducts?.find((p: any) => p.printing_id === v.printing_id);
           const vStorePrice = vProd?.price || 0;
@@ -508,6 +512,7 @@ async function handleCardsEndpoint(supabase: SupabaseClient, path: string, metho
             valuation_avg: vValAvg,
             image_url: v.image_url || '',
             prices: v.prices || {},
+            card_faces: v.card_faces || null,
             stock: vProd?.stock || 0
           };
 
@@ -1543,4 +1548,69 @@ async function handleNotificationsEndpoint(supabase: SupabaseClient, path: strin
     return { success: false, error: `Failed to send emails: ${error.message}` };
   }
 }
+
+async function handleMoxfieldDeckEndpoint(params: RequestParams) {
+  const rawInput = String(params.id || params.url || '').trim();
+  const match = rawInput.match(/^(?:https?:\/\/(?:www\.)?moxfield\.com\/decks\/)?([A-Za-z0-9_-]{8,32})(?:[/?#].*)?$/);
+  if (!match) {
+    return { error: 'URL o ID de Moxfield inválido' };
+  }
+
+  const deckId = match[1];
+  const endpoints = [
+    `https://api2.moxfield.com/v2/decks/all/${deckId}`,
+    `https://api.moxfield.com/v2/decks/all/${deckId}`,
+  ];
+
+  for (const endpoint of endpoints) {
+    try {
+      const resp = await fetch(endpoint, {
+        headers: {
+          'Accept': 'application/json',
+          'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0.0.0 Safari/537.36',
+        },
+      });
+
+      if (resp.status === 404) {
+        return { error: 'Mazo no encontrado o privado en Moxfield' };
+      }
+
+      if (!resp.ok) {
+        continue;
+      }
+
+      const data = await resp.json();
+      const boards = ['commanders', 'companions', 'mainboard', 'sideboard', 'signatureSpells'];
+      const cards: Array<{ quantity: number; name: string; board: string }> = [];
+
+      for (const board of boards) {
+        const section = data?.[board];
+        if (!section || typeof section !== 'object') continue;
+        for (const [cardName, entry] of Object.entries<any>(section)) {
+          const qty = Math.max(1, Math.min(999, Number(entry?.quantity || 1)));
+          const resolvedName = String(entry?.card?.name || cardName || '').trim();
+          if (resolvedName) {
+            cards.push({ quantity: qty, name: resolvedName, board });
+          }
+        }
+      }
+
+      return {
+        success: true,
+        deck_id: deckId,
+        deck_name: String(data?.name || 'Mazo de Moxfield'),
+        format: String(data?.format || ''),
+        cards,
+      };
+    } catch (err) {
+      console.warn(`Moxfield fetch failed for ${endpoint}:`, err);
+    }
+  }
+
+  return {
+    error: 'MOXFIELD_PROTECTED',
+    message: 'Moxfield bloqueó la consulta automática. En Moxfield haz clic en Export → Copy for MTGO/Arena y pégalo abajo.',
+  };
+}
+
 

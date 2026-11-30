@@ -65,11 +65,12 @@ export const Header = ({ onCartOpen, cartCount }: HeaderProps) => {
                 </Link>
 
                 {/* Main Utility Nav - Always show on PC */}
-                <nav className="hidden lg:flex items-center gap-8 xl:gap-14">
+                <nav className="hidden lg:flex items-center gap-6 xl:gap-10">
                     {[
                         { name: 'Home', path: '/' },
                         { name: 'Artilugios', path: '/?tab=catalog' },
                         { name: 'Hechizos', path: '/?tab=marketplace&game=MTG&category=Singles' },
+                        { name: 'Verificar Lista', path: '/verificar-lista' },
                         { name: 'Buscamos', path: '/buscamos' },
                         { name: 'Misiones', path: '/tournaments' },
                         { name: 'Rankings', path: '/rankings' },
