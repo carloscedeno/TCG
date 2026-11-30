@@ -337,9 +337,9 @@ export const CardDetailBlocks: React.FC<CardDetailBlocksProps> = ({
                                 aria-label="Voltear carta"
                                 title="Voltear carta (ver reverso)"
                                 data-testid="flip-card-button"
-                                className="absolute bottom-3 right-3 p-2.5 bg-black/80 hover:bg-geeko-cyan text-white hover:text-black rounded-full border border-white/20 backdrop-blur-md transition-all z-30 shadow-xl"
+                                className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 p-3 bg-black/35 text-white/75 opacity-45 group-hover/card:opacity-85 group-hover/card:bg-black/65 group-hover/card:text-white hover:!opacity-100 hover:bg-geeko-cyan hover:text-black hover:border-geeko-cyan hover:scale-110 rounded-full border border-white/25 backdrop-blur-sm transition-all duration-200 z-30 shadow-xl"
                             >
-                                <RotateCw size={16} />
+                                <RotateCw size={22} />
                             </button>
                         )}
 
