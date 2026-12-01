@@ -5,35 +5,32 @@
 
 ---
 
-## 📅 Última sesión: 2026-11-30 — Verificador de Listas / Moxfield (`/verificar-lista` en DEV) + Regla Cloudflare MCP
-**Rama activa:** `dev` (NO promovida a `main` — esperando feedback del usuario antes de publicar en PROD)
-**Estado:** Feature `/verificar-lista` desplegada y verificada en **DEV** (`https://dev.geekorium.pages.dev/verificar-lista`, Cloudflare Pages `1060a2e1` `success`, Supabase DEV `bqfkqnnostzaqueujdms` con migración `20261130000003` y `tcg-api` actualizado). PROD (`sxuotvogwvmxuvwbsscv` / `main`) intacto.
-- **Verificador de Listas (`/verificar-lista`)**:
-  - `frontend/src/utils/decklistParser.ts`: Lector 100% en navegador (`FileReader.readAsText()`) para `.txt`/`.csv` (máx. 512 KB, 250 cartas únicas, sanitización XSS/SQLi, sin subida de archivos al servidor).
-  - `supabase/migrations/20261130000003_check_decklist_availability_rpc.sql`: RPC parametrizado `check_decklist_availability(p_card_names text[], p_game text)` en DEV.
-  - `supabase/functions/tcg-api/index.ts`: Endpoint `/api/moxfield-deck` en DEV.
-  - `frontend/src/pages/DecklistCheckerPage.tsx`: UI completa con selector de edición/idioma/foil, agregar individual/masivo al carrito y copia de faltantes.
-- **Nueva Regla Permanente**:
-  - Todo `git push` a `dev` o `main` requiere verificar `latest_stage.status === 'success'` vía `cloudflare_cloudflare` MCP antes de decirle "listo" al usuario.
+## 📅 Última sesión: 2026-12-01 — Lupita en Gestión de Órdenes en PROD + Sincronización Total `dev` ↔ `main`
+**Rama activa:** `dev` (100% sincronizada con `main` en código, DB y Edge Functions)
+**Estado:** `dev` y `main` (PROD) idénticos y verificados en Cloudflare Pages y Supabase.
+- **Lupita de Inspección en Gestión de Órdenes (`/admin/orders`)**:
+  - `frontend/src/pages/Admin/OrdersPage.tsx`: Eliminada la restricción `isDev` en el botón de lupita sobre cada ítem de la orden y en el `CardModal` in-page para que funcione tanto en `dev` como en producción (`geekorium.shop/admin/orders`).
+- **Promoción completa de `dev` → `main` (PROD `sxuotvogwvmxuvwbsscv`)**:
+  - Aplicada migración `20261130000003_check_decklist_availability_rpc.sql` (`check_decklist_availability`) en Supabase PROD y validada con inventario real.
+  - Verificada paridad exacta (`ezbr_sha256`) de `tcg-api` (`v62` PROD / `v23` DEV) incluyendo `/api/moxfield-deck`.
+  - Promovidos a `main`: `/verificar-lista` (`DecklistCheckerPage.tsx`, `decklistParser.ts`), mejoras de favicon/SEO (`useSeoMeta.ts`), y Light Mode en modales.
 
 ## 📁 Zona Caliente (archivos tocados recientemente)
-- `frontend/src/pages/DecklistCheckerPage.tsx` & `frontend/src/utils/decklistParser.ts` — Verificador de listas en DEV.
-- `supabase/migrations/20261130000003_check_decklist_availability_rpc.sql` & `supabase/functions/tcg-api/index.ts` — Backend DEV.
-- `.agent/rules/code_discipline_security.md`, `.agent/AGENTS.md`, `.agent/workflows/prehook.md`, `.agent/workflows/finalize.md` — Regla post-push Cloudflare MCP.
+- `frontend/src/pages/Admin/OrdersPage.tsx` — Lupita e inspección `CardModal` habilitados en PROD.
+- `frontend/src/pages/DecklistCheckerPage.tsx` & `frontend/src/utils/decklistParser.ts` — Verificador de listas en DEV y PROD.
+- `supabase/migrations/20261130000003_check_decklist_availability_rpc.sql` — Aplicado en DEV y PROD.
 
 ## ⏭️ Próxima acción recomendada
-1. Esperar feedback del usuario tras probar `https://dev.geekorium.pages.dev/verificar-lista`.
-2. Cuando el usuario apruebe publicar en PROD: aplicar `20261130000003_check_decklist_availability_rpc.sql` y desplegar `tcg-api` en PROD (`sxuotvogwvmxuvwbsscv`) antes de hacer merge `dev` → `main`.
+1. Monitorear uso en producción de `/verificar-lista` y la inspección rápida con lupita en `/admin/orders`.
 
 ## 🚫 Restricciones activas
 - NO usar `npm` — solo `pnpm`
-- NO modificar PROD ni hacer merge a `main` hasta recibir aprobación tras pruebas en DEV
 - NO decir "listo" tras `git push` sin verificar Cloudflare Pages vía `cloudflare_cloudflare` MCP
 - Entorno DEV: proyecto Supabase `bqfkqnnostzaqueujdms` (pooler `aws-1-us-west-2`)
 - Entorno PROD: proyecto Supabase `sxuotvogwvmxuvwbsscv` (pooler `aws-0-us-west-2`)
 
 ## 🗺️ Knowledge Graph
-- Graphify instalado: ✅ (`graphify-out/graph.json`, actualizado 2026-11-30)
+- Graphify instalado: ✅ (`graphify-out/graph.json`, actualizado 2026-12-01)
 
 ## ✅ Features estables (no tocar sin razón)
 - Flujo Tripartito E2E (`SortSwift ↔ Supabase PROD ↔ Odoo ERP` en `USD`)

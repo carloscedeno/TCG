@@ -991,3 +991,16 @@ ole). Se blindó mediante el trigger BEFORE UPDATE 	rg_prevent_role_escalation.
 - **Jest Unit (`decklistParser.test.ts`)**: `5 passed, 5 total`.
 - **Python Unit (`pytest tests/unit/ -q`)**: `34 passed`.
 - **Cloudflare Pages DEV (`1060a2e1`)**: `deploy` → `success` en `https://dev.geekorium.pages.dev/verificar-lista`.
+
+
+---
+
+## 📅 Sesión 2026-12-01 — Lupita en Gestión de Órdenes en Producción y Sincronización Total `dev` ↔ `main`
+
+### Qué se resolvió
+1. **Habilitación en Producción de la Lupita en `/admin/orders` (`OrdersPage.tsx`)**:
+   - **Causa raíz**: Aunque el commit ya estaba en `main`, en `frontend/src/pages/Admin/OrdersPage.tsx` tanto el botón de lupita (`<Search size={16} />`) como el `<CardModal />` in-page tenían un guard `isDev` (`window.location.hostname.includes('dev') || 'localhost'`), ocultándolos en `geekorium.shop`.
+   - **Solución**: Eliminado `isDev` del botón y del `CardModal` para habilitar la inspección rápida sin recarga en todos los entornos.
+   - **Lección**: Cuando una feature nace detrás de un guard por hostname (`isDev`), documentarla en `SESSION_STATE.md` para retirarla explícitamente al promover a producción.
+2. **Paridad Total `dev` ↔ `main` (Código, Supabase PROD y Cloudflare Pages)**:
+   - Aplicada migración `check_decklist_availability_rpc` (`20261130000003`) en Supabase PROD (`sxuotvogwvmxuvwbsscv`) y verificada con consulta real; confirmada paridad SHA-256 de `tcg-api` (`v62` PROD / `v23` DEV) antes de igualar `main` con `dev`.
