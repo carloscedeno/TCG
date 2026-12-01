@@ -947,11 +947,25 @@ export const CheckoutPage = () => {
                                                 )}
                                             </div>
                                             <p className="text-[9px] text-neutral-500 uppercase font-bold">{item.products?.set_code}</p>
-                                            <div className="flex justify-between items-center mt-1">
-                                                <span className="text-[10px] text-neutral-400">x{item.quantity}</span>
-                                                <span className="text-[11px] font-mono text-[#0066FF] font-bold">
-                                                    ${((item.products?.price || 0) * item.quantity).toFixed(2)}
-                                                </span>
+                                            <div className="flex justify-between items-center mt-1 gap-2">
+                                                <div className="flex items-center gap-1.5">
+                                                    <span className="text-[10px] text-neutral-400">x{item.quantity}</span>
+                                                    {((item.discount_percentage || item.products?.discount_percentage || 0) > 0) && (
+                                                        <span className="px-1.5 py-0.5 rounded-full text-[8px] font-black uppercase bg-red-500/20 border border-red-500/40 text-red-400">
+                                                            -{item.discount_percentage || item.products?.discount_percentage}% OFF
+                                                        </span>
+                                                    )}
+                                                </div>
+                                                <div className="flex items-center gap-1.5">
+                                                    {((item.original_price || item.products?.original_price || 0) > (item.products?.price || item.price || 0)) && (
+                                                        <span className="text-[10px] text-neutral-500 line-through font-mono">
+                                                            ${((item.original_price || item.products?.original_price || 0) * item.quantity).toFixed(2)}
+                                                        </span>
+                                                    )}
+                                                    <span className="text-[11px] font-mono text-[#0066FF] font-bold">
+                                                        ${(((item.products?.price ?? item.price) || 0) * item.quantity).toFixed(2)}
+                                                    </span>
+                                                </div>
                                             </div>
                                         </div>
                                     </div>

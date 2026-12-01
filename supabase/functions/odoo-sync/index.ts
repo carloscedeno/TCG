@@ -695,10 +695,14 @@ Deno.serve(async (req: Request) => {
           if (isStorable && currentOdooQty < reqQty) {
             await ensureOdooProductStock(odooProductId, reqQty);
           }
+          const discountPct = Number(item.discount_percentage || 0);
+          const origPrice = Number(item.original_price || item.price || 0);
+          const unitPrice = discountPct > 0 && origPrice > 0 ? origPrice : Number(item.price || 0);
           orderLines.push([0, 0, {
             product_id: odooProductId,
             product_uom_qty: reqQty,
-            price_unit: Number(item.price || 0)
+            price_unit: unitPrice,
+            ...(discountPct > 0 ? { discount: discountPct } : {})
           }]);
         }
       }
