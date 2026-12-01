@@ -952,3 +952,55 @@ ole). Se blindó mediante el trigger BEFORE UPDATE 	rg_prevent_role_escalation.
 ### Validación Técnica
 - **Batería completa (`.\run_tests.ps1 -Mode full`)**: Build PASS (`15.3s`), Python Unit `34 passed`, Jest `11 suites / 47 passed` (incluye `CardDetailBlocks.test.tsx` y `bannerDevice.test.tsx`), Python Integration `1 passed`, Playwright Smoke `6 passed`.
 - **Verificación en vivo (`https://geekorium.shop`)**: Capturas Playwright confirmando *Cenn's Tactician* nítido en inglés bajo `RUS`, banners `1920×540` en Desktop y `1100×540` en Mobile Home / `?game=PKM`.
+
+---
+
+## 📅 Sesión 2026-11-30 (Parte 2) — Restauración de Volteo de Cartas Duales (DFC) y UI Centrada con Hover
+
+### Qué se resolvió
+1. **Backfill SQL de `card_faces` para DFCs ingresadas por SortSwift (`20261130000002_backfill_dfc_card_faces.sql`)**:
+   - Cartas transformables MTG importadas desde SortSwift/TCGplayer (ej. *Sephiroth, Fabled SOLDIER* `FIN #317`/`#115`) existían bajo nombre solo frontal con `card_faces = NULL`, mientras Scryfall guardaba ambas caras con `image_uris` bajo `<Frente> // <Reverso>` en `card_printings.card_faces`.
+   - Se aplicó migración SQL en PROD y DEV para copiar `card_faces` desde las impresiones Scryfall equivalentes (`set_code + collector_number` o prefijo `<Front> // %`) y se añadió fallback por prefijo en `sortswift-sync/index.ts` (`v4` PROD / `v9` DEV).
+2. **Lectura y propagación de `card_faces` en Edge Functions y Cliente (`api`, `tcg-api`, `api.ts`, `cardLanguage.ts`, `CardModal.tsx`, `CardDetail.tsx`)**:
+   - Se corrigió `api` (`v71` PROD / `v13` DEV) y `tcg-api` (`v62` PROD / `v23` DEV) para leer `printing.card_faces` (en lugar del inexistente `cardData.card_faces`) y exponer `card_faces` en `all_versions`.
+   - Se creó `getTwoSidedFaces` en `frontend/src/utils/cardLanguage.ts` para habilitar el volteo solo cuando el reverso posee `image_url` o `image_uris` propios (excluyendo cartas split/adventure de una sola cara física).
+3. **Corrección de imagen y UX del botón en `CardDetailBlocks.tsx` (`f72dc343`, `5d1cb840` → PROD `efa557c4`, `e7422245`)**:
+   - Se corrigió el bloqueo donde `activeVersion?.image_url` sobrescribía `currentImage` del reverso.
+   - Tras feedback visual de producción donde `bottom-3 right-3` tapaba la caja `3/3` / `5/5`, se reubicó `[data-testid="flip-card-button"]` al **centro exacto** (`top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2`) con transparencia sutil en reposo (`opacity-45`) y realce cyan en hover (`group-hover/card:opacity-85`, `hover:!opacity-100`).
+
+### Validación Técnica
+- **Batería completa (`.\run_tests.ps1 -Mode full`)**: Vite Build PASS, Python Unit `34 passed`, Jest `12 suites / 53 passed` (incluye 4/4 en `CardDetailBlocks.test.tsx`), Python Integration `1 passed`, Playwright Smoke `6 passed`.
+- **Verificación en vivo (`https://geekorium.shop`)**: Confirmado en *Sephiroth, Fabled SOLDIER* (`FIN #317`) el volteo ida y vuelta hacia *Sephiroth, One-Winged Angel* (`488×680`), con `3/3` libre, `opacity: 0.45` en reposo y `opacity: 1` en hover.
+
+---
+
+## 📅 Sesión 2026-11-30 (Parte 3) — Verificador de Mazos / Multi-Search (`/verificar-lista` en DEV) y Regla de Verificación Cloudflare MCP
+
+### Qué se resolvió
+1. **Verificador de Listas y Mazos (`/verificar-lista` — solo en DEV esperando feedback antes de pasar a PROD):**
+   - **RPC DEV (`20261130000003_check_decklist_availability_rpc.sql`)**: `check_decklist_availability(p_card_names text[], p_game text)` en Supabase DEV (`bqfkqnnostzaqueujdms`) con tope de `250` cartas, matching case-insensitive + tolerancia a sufijos parentéticos y cara frontal DFC/Split (`Boom` → `Boom // Bust`), devolviendo todas las ediciones, idiomas, acabados y condiciones con `stock > 0`.
+   - **Proxy Moxfield (`supabase/functions/tcg-api/index.ts`)**: Endpoint `/api/moxfield-deck` desplegado en DEV para importar mazos públicos por URL con fallback guiado si Moxfield bloquea el fetch automático.
+   - **Parser 100% en navegador (`frontend/src/utils/decklistParser.ts`)**: Lectura local vía `FileReader.readAsText()` (sin subir archivos al servidor), soporte para formato Moxfield/MTG Arena/ManaBox `.txt` y `.csv` (con comas entrecomilladas), límite `512 KB`, sanitización XSS/SQLi y agregación de copias duplicadas.
+   - **UI y Accesos (`DecklistCheckerPage.tsx`, `Header.tsx`, `MobileMenuDrawer.tsx`, `Home.tsx`, `App.tsx`)**: Página `/verificar-lista` con selector de versiones (set, idioma, foil, condición, precio), carrito individual/masivo, `CardModal` y copia de cartas faltantes.
+2. **Regla Permanente de Verificación Post-Push con Cloudflare MCP:**
+   - Codificada en `.agent/rules/code_discipline_security.md`, `.agent/AGENTS.md`, `.agent/workflows/prehook.md` y `.agent/workflows/finalize.md`: nunca avisar "listo" tras un `git push` sin confirmar primero `latest_stage.name === 'deploy'` y `status === 'success'` en Cloudflare Pages vía `cloudflare_cloudflare` MCP.
+
+### Validación Técnica
+- **TypeScript (`tsc -p frontend/tsconfig.app.json --noEmit`)**: `0` errores.
+- **Vite Build (`vite build frontend`)**: PASS (`DecklistCheckerPage` compilado).
+- **Jest Unit (`decklistParser.test.ts`)**: `5 passed, 5 total`.
+- **Python Unit (`pytest tests/unit/ -q`)**: `34 passed`.
+- **Cloudflare Pages DEV (`1060a2e1`)**: `deploy` → `success` en `https://dev.geekorium.pages.dev/verificar-lista`.
+
+
+---
+
+## 📅 Sesión 2026-12-01 — Lupita en Gestión de Órdenes en Producción y Sincronización Total `dev` ↔ `main`
+
+### Qué se resolvió
+1. **Habilitación en Producción de la Lupita en `/admin/orders` (`OrdersPage.tsx`)**:
+   - **Causa raíz**: Aunque el commit ya estaba en `main`, en `frontend/src/pages/Admin/OrdersPage.tsx` tanto el botón de lupita (`<Search size={16} />`) como el `<CardModal />` in-page tenían un guard `isDev` (`window.location.hostname.includes('dev') || 'localhost'`), ocultándolos en `geekorium.shop`.
+   - **Solución**: Eliminado `isDev` del botón y del `CardModal` para habilitar la inspección rápida sin recarga en todos los entornos.
+   - **Lección**: Cuando una feature nace detrás de un guard por hostname (`isDev`), documentarla en `SESSION_STATE.md` para retirarla explícitamente al promover a producción.
+2. **Paridad Total `dev` ↔ `main` (Código, Supabase PROD y Cloudflare Pages)**:
+   - Aplicada migración `check_decklist_availability_rpc` (`20261130000003`) en Supabase PROD (`sxuotvogwvmxuvwbsscv`) y verificada con consulta real; confirmada paridad SHA-256 de `tcg-api` (`v62` PROD / `v23` DEV) antes de igualar `main` con `dev`.

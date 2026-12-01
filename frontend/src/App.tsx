@@ -42,6 +42,7 @@ const AdminRankingsPage = lazy(() => import('./pages/Admin/AdminRankingsPage'));
 const SearchAnalyticsPage = lazy(() => import('./pages/Admin/SearchAnalyticsPage'));
 const RankingsPage = lazy(() => import('./pages/RankingsPage'));
 const WishlistPage = lazy(() => import('./pages/WishlistPage'));
+const DecklistCheckerPage = lazy(() => import('./pages/DecklistCheckerPage'));
 
 const isSupabaseConfigured = !!import.meta.env.VITE_SUPABASE_URL && !!import.meta.env.VITE_SUPABASE_ANON_KEY;
 
@@ -102,6 +103,8 @@ function App() {
                                 <Route path="/tournaments" element={<TournamentHub />} />
                                 <Route path="/rankings" element={<RankingsPage />} />
                                 <Route path="/buscamos" element={<WishlistPage />} />
+                                <Route path="/verificar-lista" element={<DecklistCheckerPage />} />
+                                <Route path="/deckbuilder" element={<Navigate to="/verificar-lista" replace />} />
 
                                 <Route path="/help" element={<HelpPage />} />
                                 <Route path="/legal" element={<LegalPage />} />

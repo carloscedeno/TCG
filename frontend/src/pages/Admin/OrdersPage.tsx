@@ -169,7 +169,6 @@ function generateOrderReceiptHTML(order: Order) {
 }
 
 const OrdersPage = () => {
-    const isDev = import.meta.env.DEV || (typeof window !== 'undefined' && (window.location.hostname.includes('dev') || window.location.hostname.includes('localhost')));
     const { isAdmin } = useAuth();
     const [orders, setOrders] = useState<Order[]>([]);
     const [loading, setLoading] = useState(true);
@@ -590,7 +589,7 @@ const OrdersPage = () => {
                                                                         <Package size={20} />
                                                                     </div>
                                                                 )}
-                                                                {isDev && (item.product || item.accessory) && (
+                                                                {(item.product || item.accessory) && (
                                                                     <button
                                                                         type="button"
                                                                         onClick={(e) => {
@@ -607,7 +606,7 @@ const OrdersPage = () => {
                                                                             }
                                                                         }}
                                                                         className="absolute inset-0 bg-black/60 opacity-0 group-hover:opacity-100 flex items-center justify-center rounded-lg transition-all text-[#00D1FF] hover:scale-105"
-                                                                        title="Ver detalle del hechizo (DEV)"
+                                                                        title="Ver detalle del hechizo"
                                                                     >
                                                                         <div className="p-2 bg-neutral-900/90 border border-[#00D1FF]/40 rounded-full shadow-lg shadow-[#00D1FF]/20 text-[#00D1FF] hover:bg-[#00D1FF] hover:text-black transition-all">
                                                                             <Search size={16} />
@@ -705,21 +704,19 @@ const OrdersPage = () => {
                 </div>
             </div>
 
-            {/* In-page Modal for DEV card inspection (no page reload or navigation) */}
-            {isDev && (
-                <CardModal
-                    isOpen={!!inspectedCardId}
-                    cardId={inspectedCardId}
-                    initialImage={inspectedCardImage}
-                    initialData={inspectedCardData}
-                    isArchive={true}
-                    onClose={() => {
-                        setInspectedCardId(null);
-                        setInspectedCardImage(undefined);
-                        setInspectedCardData(undefined);
-                    }}
-                />
-            )}
+            {/* In-page Modal for card inspection (no page reload or navigation) */}
+            <CardModal
+                isOpen={!!inspectedCardId}
+                cardId={inspectedCardId}
+                initialImage={inspectedCardImage}
+                initialData={inspectedCardData}
+                isArchive={true}
+                onClose={() => {
+                    setInspectedCardId(null);
+                    setInspectedCardImage(undefined);
+                    setInspectedCardData(undefined);
+                }}
+            />
         </div>
     );
 };

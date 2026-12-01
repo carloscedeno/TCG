@@ -1,16 +1,23 @@
 # 📈 Progress Report - Geekorium Optimization
 
-**Last Updated**: 2026-11-29 03:00 (Production DB Purge, Admin Security Hardening & Performance Indexing)
+**Last Updated**: 2026-11-30 02:02 (SortSwift DFC Flip Restoration, Multi-language Inventory & Desktop/Mobile Banners)
 
-**Status**: ✅ Cart Performance | ✅ Cart Context Unification | ✅ Optimistic UI | ✅ Accessories Module | ✅ Polymorphic Checkout | ✅ Public Tracking RLS | ✅ Admin Visibility | ✅ Dev Branch Recreation | ✅ Catalog & Inventory Sync | ✅ Quick Add UX Optimized | ✅ Performance Optimization (Batch Fetch) | ✅ Global 'Nuevo' Feature | ✅ Schema Fallback implemented | ✅ Strixhaven Visibility Fix | ✅ Production Checkout Restored | ✅ Pokémon PKM Standardization | ✅ Security Audit & Cleanup | ✅ Dynamic Discounts & Visual Integrity | ✅ Bulk Import Catalog Sync | ✅ User Dashboard & TCG Player IDs | ✅ Address Book CRUD | ✅ Independent Billing Address | ✅ Order History & Pre-order Estimated Dates | ✅ Event Timezone Correction | ✅ Multi-Cart POS Checkout Isolation | ✅ 3-Block Card Detail & Variant Normalization | ✅ DB Capacity Purge & Security/Performance Hardening
+**Status**: ✅ Cart Performance | ✅ Cart Context Unification | ✅ Optimistic UI | ✅ Accessories Module | ✅ Polymorphic Checkout | ✅ Public Tracking RLS | ✅ Admin Visibility | ✅ Dev Branch Recreation | ✅ Catalog & Inventory Sync | ✅ Quick Add UX Optimized | ✅ Performance Optimization (Batch Fetch) | ✅ Global 'Nuevo' Feature | ✅ Schema Fallback implemented | ✅ Strixhaven Visibility Fix | ✅ Production Checkout Restored | ✅ Pokémon PKM Standardization | ✅ Security Audit & Cleanup | ✅ Dynamic Discounts & Visual Integrity | ✅ Bulk Import Catalog Sync | ✅ User Dashboard & TCG Player IDs | ✅ Address Book CRUD | ✅ Independent Billing Address | ✅ Order History & Pre-order Estimated Dates | ✅ Event Timezone Correction | ✅ Multi-Cart POS Checkout Isolation | ✅ 3-Block Card Detail & Variant Normalization | ✅ DB Capacity Purge & Security/Performance Hardening | ✅ Multilanguage Inventory & Hero Banners | ✅ SortSwift DFC Flip Restoration
 
 ---
 
-This session mitigated production DB disk/IOPS exhaustion (`price_history` purged from 2,459 MB to 6.1 MB with 7-day retention), rotated admin passwords/sessions and removed repo secrets, hardened exposed `SECURITY DEFINER` admin RPCs and `products_with_prices`, and added missing catalog and foreign-key indexes.
+This session restored dual-faced card (DFC) flipping across SortSwift-imported MTG printings (SQL `card_faces` backfill in PROD/DEV, Edge Function `api`/`tcg-api`/`sortswift-sync` updates, `getTwoSidedFaces` filtering, and centered translucent flip button UI in `CardDetailBlocks.tsx` avoiding P/T obstruction).
 
 ---
 
 ## Completed Work
+
+### ✅ SortSwift DFC Flip Restoration & Centered Flip Button (Nov 2026)
+
+- **SQL Backfill & Ingestion Parity (`20261130000002_backfill_dfc_card_faces.sql` & `sortswift-sync`)**: Backfilled `card_faces` on SortSwift MTG printings from equivalent Scryfall records in PROD and DEV; added `<Front> // %` prefix matching in `sortswift-sync` (`v4` PROD / `v9` DEV).
+- **API & Frontend Resolution (`api`, `tcg-api`, `api.ts`, `cardLanguage.ts`, `CardModal.tsx`, `CardDetail.tsx`)**: Fixed `api`/`tcg-api` to read `printing.card_faces` and expose `card_faces` in `all_versions`; added `getTwoSidedFaces` so split/adventure cards without separate back artwork are excluded.
+- **Centered Translucent Flip UI (`CardDetailBlocks.tsx`)**: Fixed `displayImage` overwrite blocking flipped back faces and centered `[data-testid="flip-card-button"]` with subtle opacity (`opacity-45`) and cyan hover reveal (`group-hover/card:opacity-85 hover:!opacity-100`) so creature P/T (`3/3`) remains unobstructed.
+- **Verification**: Passed `npm run build`, Jest (`12/12` suites / `53/53` tests), `pytest tests/unit` (`34 passed`), and live Playwright checks on `https://geekorium.shop`.
 
 ### ✅ Production DB Purge, Admin Security Hardening & Performance Indexing (Nov 2026)
 

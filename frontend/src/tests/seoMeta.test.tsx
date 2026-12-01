@@ -1,5 +1,5 @@
 import { render, cleanup } from '@testing-library/react';
-import { useSeoMeta, buildCardProductSeo, SITE_URL } from '../hooks/useSeoMeta';
+import { useSeoMeta, buildCardProductSeo, DEFAULT_OG_IMAGE, SITE_URL } from '../hooks/useSeoMeta';
 
 const SeoTestHarness = ({ config }: { config: Parameters<typeof useSeoMeta>[0] }) => {
   useSeoMeta(config);
@@ -94,5 +94,23 @@ describe('useSeoMeta & Schema.org builders', () => {
     expect(document.getElementById('geeko-product-jsonld')).not.toBeNull();
     unmount();
     expect(document.getElementById('geeko-product-jsonld')).toBeNull();
+  });
+
+  test('DEFAULT_OG_IMAGE points to square favicon.jpg', () => {
+    expect(DEFAULT_OG_IMAGE).toBe(`${SITE_URL}/favicon.jpg`);
+    render(
+      <SeoTestHarness
+        config={{
+          title: 'Home',
+          description: 'Desc',
+        }}
+      />
+    );
+    expect(document.head.querySelector('meta[property="og:image"]')?.getAttribute('content')).toBe(
+      `${SITE_URL}/favicon.jpg`
+    );
+    expect(document.head.querySelector('meta[property="twitter:image"]')?.getAttribute('content')).toBe(
+      `${SITE_URL}/favicon.jpg`
+    );
   });
 });

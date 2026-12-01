@@ -1,7 +1,7 @@
 import { useEffect } from 'react';
 
 export const SITE_URL = 'https://geekorium.shop';
-export const DEFAULT_OG_IMAGE = `${SITE_URL}/branding/Logo.png`;
+export const DEFAULT_OG_IMAGE = `${SITE_URL}/favicon.jpg`;
 
 export interface SeoMetaConfig {
   title: string;

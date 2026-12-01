@@ -50,6 +50,7 @@ Una vez que todo está verificado y documentado:
 
 - [ ] **Commit**: Asegurar que el mensaje de commit sea descriptivo (ej: `🧠 compound: [tema]`).
 - [ ] **Push**: Subir los cambios al repositorio remoto.
+- [ ] **Verificación Cloudflare Pages (MCP)**: Consultar `cloudflare_cloudflare` (`execute` sobre `/accounts/{accountId}/pages/projects/geekorium/deployments`) y confirmar `latest_stage.name === 'deploy'` con `status === 'success'` antes de decir "listo" al usuario.
 
 ---
 
