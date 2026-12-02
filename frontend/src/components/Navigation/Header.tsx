@@ -15,6 +15,7 @@ export const Header = ({ onCartOpen, cartCount }: HeaderProps) => {
     const { user: _user, openAuthModal } = useAuth();
     const [searchParams, setSearchParams] = useSearchParams();
     const [query, setQuery] = useState(searchParams.get('q') || '');
+    const [isSearchExpanded, setIsSearchExpanded] = useState(false);
     const navigate = useNavigate();
     const location = useLocation();
 
@@ -57,15 +58,16 @@ export const Header = ({ onCartOpen, cartCount }: HeaderProps) => {
     return (
         <header className="sticky top-0 z-50 w-full bg-white/95 dark:bg-[#0a0a0a]/95 backdrop-blur-xl border-b border-neutral-200 dark:border-white/5 shadow-2xl">
             {/* Top Bar: Logo & Search & User */}
-            <div className="max-w-[1600px] mx-auto px-3 sm:px-4 h-14 lg:h-[60px] flex items-center justify-between gap-2 sm:gap-6 lg:gap-12">
+            <div className="max-w-[1600px] mx-auto px-3 sm:px-4 h-14 lg:h-[60px] flex items-center justify-between gap-2 sm:gap-4 lg:gap-6">
                 <Link to="/" className="flex-shrink-0 group relative">
                     <img src="/branding/Logo.png" alt="Geekorium" className="hidden dark:block w-28 sm:w-40 object-contain group-hover:scale-105 transition-transform" />
                     <img src="/branding/Logo-Light.png" alt="Geekorium" className="block dark:hidden w-28 sm:w-40 object-contain group-hover:scale-105 transition-transform" />
                     <span className="hidden sm:inline-block absolute -top-1 -right-4 bg-red-600 text-white text-[8px] font-black px-1.5 py-0.5 rounded-md rotate-12 shadow-lg">BETA</span>
                 </Link>
 
-                {/* Main Utility Nav - Always show on PC */}
-                <nav className="hidden lg:flex items-center gap-6 xl:gap-10">
+                {/* Main Utility Nav - Collapses when search expands */}
+                {!isSearchExpanded && (
+                <nav className="hidden lg:flex items-center gap-4 xl:gap-6">
                     {[
                         { name: 'Home', path: '/' },
                         { name: 'Artilugios', path: '/?tab=catalog' },
@@ -79,7 +81,7 @@ export const Header = ({ onCartOpen, cartCount }: HeaderProps) => {
                         <Link 
                             key={item.name}
                             to={item.path}
-                            className={`text-sm xl:text-base font-bold transition-all relative group py-2 flex items-center gap-1.5 whitespace-nowrap ${
+                            className={`text-xs xl:text-sm font-bold transition-all relative group py-2 flex items-center gap-1.5 whitespace-nowrap ${
                                 item.isNew
                                     ? 'text-black dark:text-white'
                                     : 'text-neutral-600 dark:text-text-low hover:text-black dark:hover:text-text-high'
@@ -102,13 +104,15 @@ export const Header = ({ onCartOpen, cartCount }: HeaderProps) => {
                         </Link>
                     ))}
                 </nav>
+                )}
 
                 {/* Search & Cart & Auth */}
-                <div className="flex-1 max-w-2xl hidden lg:block mx-auto transition-all duration-500">
+                <div className={`hidden lg:block transition-all duration-300 ${isSearchExpanded ? 'flex-1 max-w-2xl mx-auto' : 'flex-1 min-w-[180px] max-w-xs xl:max-w-sm'}`}>
                     <SearchBar
                         value={query}
                         onChange={handleSearch}
                         onSelect={(item) => handleSearch(item.name)}
+                        onFocusChange={setIsSearchExpanded}
                         placeholder="Buscar cualquier carta o producto..."
                     />
                 </div>
