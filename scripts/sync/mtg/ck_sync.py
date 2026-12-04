@@ -165,15 +165,20 @@ def run_ck_sync():
             # 3. Load DB mapping & current reference prices in a single efficient query
             logger.info("Fetching mapping & reference prices from DB...")
             cur.execute(
-                "SELECT printing_id, scryfall_id, avg_market_price_usd, avg_market_price_foil_usd "
-                "FROM card_printings WHERE scryfall_id IS NOT NULL"
+                "SELECT printing_id, scryfall_id, LOWER(COALESCE(set_code, '')), "
+                "LTRIM(LOWER(COALESCE(collector_number, '')), '0'), "
+                "avg_market_price_usd, avg_market_price_foil_usd "
+                "FROM card_printings"
             )
             rows = cur.fetchall()
             id_map = {}
+            sku_map = {}
             price_map = {}
-            for pid, scid, p_nf, p_f in rows:
-                scid_str = str(scid)
-                id_map[scid_str] = pid
+            for pid, scid, scode, cnum, p_nf, p_f in rows:
+                if scid is not None:
+                    id_map[str(scid)] = pid
+                if scode and cnum:
+                    sku_map[(scode, cnum)] = pid
                 price_map[pid] = {
                     False: float(p_nf) if p_nf is not None else None,
                     True: float(p_f) if p_f is not None else None
@@ -187,9 +192,19 @@ def run_ck_sync():
             out_of_stock_count = 0
 
             for item in pricelist:
+                raw_foil = item.get('is_foil')
+                is_foil = str(raw_foil).lower() == 'true' or raw_foil is True
                 scid = str(item.get('scryfall_id') or '')
-                if scid in id_map:
-                    pid = id_map[scid]
+                pid = id_map.get(scid)
+                if pid is None:
+                    sku = item.get('sku') or ''
+                    if '-' in sku:
+                        set_p, num_p = sku.split('-', 1)
+                        set_p = set_p.lower()
+                        if is_foil and set_p.startswith('f') and len(set_p) > 1:
+                            set_p = set_p[1:]
+                        pid = sku_map.get((set_p, num_p.lstrip('0').lower()))
+                if pid is not None:
                     # Robust price extraction: check NM price, fallback to retail
                     price_val = item.get('condition_values', {}).get('nm_price') or item.get('price_retail') or 0
                     qty_val = item.get('qty_retail', 0)
