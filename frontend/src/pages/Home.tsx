@@ -48,11 +48,12 @@ const Home: React.FC = () => {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [query, setQuery] = useState(searchParams.get('q') || '');
+  const isCleanLanding = !searchParams.toString();
   const [filters, setFilters] = useState<Partial<Filters>>({
-    games: searchParams.get('game')?.split(',').filter(Boolean) || [],
+    games: searchParams.get('game')?.split(',').filter(Boolean) || (isCleanLanding ? ['MTG'] : []),
     sets: searchParams.get('set')?.split(',').filter(Boolean) || [],
     rarities: searchParams.get('rarity')?.split(',').filter(Boolean) || [],
-    categories: searchParams.get('category')?.split(',').filter(Boolean) || [],
+    categories: searchParams.get('category')?.split(',').filter(Boolean) || (isCleanLanding ? ['Singles'] : []),
     yearRange: [
       parseInt(searchParams.get('year_from') || '1993'),
       parseInt(searchParams.get('year_to') || '2026')
@@ -91,6 +92,14 @@ const Home: React.FC = () => {
   const [inventoryPresence, setInventoryPresence] = useState({ hasSingles: true, hasCatalog: true });
   const [discountedSingles, setDiscountedSingles] = useState<(CardProps & { card_id: string })[]>([]);
   const [discountedAccessories, setDiscountedAccessories] = useState<(CardProps & { card_id: string })[]>([]);
+
+  useEffect(() => {
+    if (!searchParams.toString()) {
+      setSearchParams({ tab: 'marketplace', game: 'MTG', category: 'Singles' }, { replace: true });
+      setActiveTab('marketplace');
+      setFilters(prev => ({ ...prev, games: ['MTG'], categories: ['Singles'] }));
+    }
+  }, [searchParams]);
 
   useEffect(() => {
     const gameCode = filters.games && filters.games.length > 0 ? filters.games[0] : undefined;
